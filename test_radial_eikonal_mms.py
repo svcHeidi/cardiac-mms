@@ -9,11 +9,9 @@ import numpy as np
 import pytest
 
 import radial_eikonal_mms as rad
+import mms_codegen as codegen
 
-HEADER = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "src", "verificationModels",
-    "eikonalVerification", "manufacturedRadialEikonalReference.H",
-)
+HEADER = codegen.header_path("eikonalVerification", "manufacturedRadialEikonalReference.H")
 
 
 @pytest.mark.parametrize("Pe", [5.0, 21.0, 46.0, 94.0])
@@ -47,6 +45,7 @@ def test_front_limit():
     assert abs(rad.slope(np.array(s), Pe, a) - (1 + 2/(Pe*s))) < 1e-4
 
 
+@pytest.mark.cardiacfoam
 def test_header_samples():
     # The self-test samples of the C++ reference come from this solution
     with open(HEADER) as f:
@@ -158,6 +157,7 @@ def test_reference_beyond_the_closed_form(Pe, a):
 
 
 @pytest.mark.skipif(not os.path.exists(HEADER), reason="cardiacFoam source tree absent")
+@pytest.mark.cardiacfoam
 def test_reference_header_samples():
     ref = _reference()
     with open(HEADER) as f:

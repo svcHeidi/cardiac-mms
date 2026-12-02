@@ -48,8 +48,8 @@ three branches of phi*_wall.
 
     python slab_leadfield_mms.py --emit
     python slab_leadfield_mms.py --self-check
-    python slab_leadfield_mms.py --write ../../../src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H
-    python slab_leadfield_mms.py --check ../../../src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H
+    python slab_leadfield_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H
+    python slab_leadfield_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H
 """
 
 import functools
@@ -385,8 +385,7 @@ def leadfield_header_regions(text):
     return out
 
 
-HEADER_PATH = ("../../../src/verificationModels/ecgVerification/"
-               "manufacturedLeadFieldECGReference.H")
+HEADER_PATH = codegen.header_path("ecgVerification", "manufacturedLeadFieldECGReference.H")
 HEADER_PATHS = {"manufacturedLeadFieldECGReference.H": HEADER_PATH}
 HEADERS = {"manufacturedLeadFieldECGReference.H": leadfield_header_regions}
 

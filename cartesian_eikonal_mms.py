@@ -32,8 +32,8 @@ and the positivity guard on K_M stay hand-written.
 
     python cartesian_eikonal_mms.py --emit
     python cartesian_eikonal_mms.py --self-check
-    python cartesian_eikonal_mms.py --write ../../../src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
-    python cartesian_eikonal_mms.py --check ../../../src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
+    python cartesian_eikonal_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
+    python cartesian_eikonal_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
 """
 
 import os
@@ -295,8 +295,7 @@ def eikonal_header_regions(text):
     return out
 
 
-HEADER_PATH = ("../../../src/verificationModels/eikonalVerification/"
-               "manufacturedEikonalReference.H")
+HEADER_PATH = codegen.header_path("eikonalVerification", "manufacturedEikonalReference.H")
 HEADER_PATHS = {"manufacturedEikonalReference.H": HEADER_PATH}
 HEADERS = {"manufacturedEikonalReference.H": eikonal_header_regions}
 

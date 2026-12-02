@@ -46,8 +46,8 @@ self-test samples.
 
     python bath_shell_bidomain_mms.py --emit
     python bath_shell_bidomain_mms.py --self-check
-    python bath_shell_bidomain_mms.py --write ../../../src/verificationModels/bathBidomainVerification/manufacturedShellBathBidomainReference.H
-    python bath_shell_bidomain_mms.py --check ../../../src/verificationModels/bathBidomainVerification/manufacturedShellBathBidomainReference.H
+    python bath_shell_bidomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification/manufacturedShellBathBidomainReference.H
+    python bath_shell_bidomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification/manufacturedShellBathBidomainReference.H
 """
 
 import argparse
@@ -71,7 +71,7 @@ from shell_monodomain_mms import (_blend, _div, _dot, _fibonacci_sphere, _grad, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEADER_NAME = "manufacturedShellBathBidomainReference.H"
-HEADER_PATH = "../../../src/verificationModels/bathBidomainVerification/" + HEADER_NAME
+HEADER_PATH = codegen.header_path("bathBidomainVerification", HEADER_NAME)
 SAMPLE_DPS = 30
 
 # phiERefPoint of the insulated case: in the outer bath
@@ -911,7 +911,7 @@ Description
     sphere insulated (solution 0) or grounded at c0 (solution 1).
 
     Regenerate from generators/:
-        python bath_shell_bidomain_mms.py --write ../../../src/verificationModels/bathBidomainVerification/%s
+        python bath_shell_bidomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification/%s
 
     sympy %s
 \\*---------------------------------------------------------------------------*/

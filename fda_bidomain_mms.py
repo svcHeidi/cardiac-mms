@@ -37,8 +37,8 @@ model bidomainFDAManufactured is hand-written.
 
     python fda_bidomain_mms.py --emit
     python fda_bidomain_mms.py --self-check
-    python fda_bidomain_mms.py --write ../../../src/verificationModels/bidomainVerification/manufacturedFDABidomainReference.H
-    python fda_bidomain_mms.py --check ../../../src/verificationModels/bidomainVerification/manufacturedFDABidomainReference.H
+    python fda_bidomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification/manufacturedFDABidomainReference.H
+    python fda_bidomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification/manufacturedFDABidomainReference.H
 """
 
 import functools
@@ -333,8 +333,7 @@ def bidomain_header_regions(text):
     return out
 
 
-HEADER_PATH = ("../../../src/verificationModels/bidomainVerification/"
-               "manufacturedFDABidomainReference.H")
+HEADER_PATH = codegen.header_path("bidomainVerification", "manufacturedFDABidomainReference.H")
 HEADER_PATHS = {"manufacturedFDABidomainReference.H": HEADER_PATH}
 HEADERS = {"manufacturedFDABidomainReference.H": bidomain_header_regions}
 

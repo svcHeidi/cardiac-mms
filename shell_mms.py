@@ -27,8 +27,8 @@ the monodomain conductivity and f-hat the bidomain e-hat.
 
     python shell_mms.py --emit
     python shell_mms.py --self-check
-    python shell_mms.py --write ../../../src/verificationModels/ecgVerification/manufacturedShellLeadFieldECGReference.H
-    python shell_mms.py --check ../../../src/verificationModels/ecgVerification/manufacturedShellLeadFieldECGReference.H
+    python shell_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/ecgVerification/manufacturedShellLeadFieldECGReference.H
+    python shell_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/ecgVerification/manufacturedShellLeadFieldECGReference.H
 """
 
 import argparse
@@ -53,6 +53,7 @@ from shell_monodomain_mms import (_blend, _div, _dot, _fibonacci_sphere, _grad, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEADER_NAME = "manufacturedShellLeadFieldECGReference.H"
+HEADER_PATH = codegen.header_path("ecgVerification", HEADER_NAME)
 SAMPLE_DPS = 30
 
 # ---------------------------------------------------------------------------
@@ -747,7 +748,7 @@ Description
     (manufacturedShellLeadFieldECGVerifier).
 
     Regenerate from generator/:
-        python shell_mms.py --write ../../../src/verificationModels/ecgVerification/%s
+        python shell_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/ecgVerification/%s
 
     sympy %s
 \\*---------------------------------------------------------------------------*/

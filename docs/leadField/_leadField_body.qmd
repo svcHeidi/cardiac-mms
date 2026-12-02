@@ -80,8 +80,8 @@ exponential and square-root functions are dimensionless.
 
 ## Reading and regenerating {#sec-lf-regenerate}
 
-The generators live in `tutorials/manufacturedSolutions/generators/` of the
-cardiacFoam repository. The slab and layered potentials (@sec-slab) are
+The generators live in the top directory of the repository that holds this
+document. The slab and layered potentials (@sec-slab) are
 closed forms in one variable, built by `slab_leadfield_mms.py`, which writes
 `reference/slab_leadfield.py` and `latex/leadfield_*.tex`. The
 curved-conductor potential (@sec-shell) is the transmission solution of
@@ -399,7 +399,7 @@ python docs/leadField/figures.py --mesh-case slab_hex=SLAB_HEX \
 run is a copy of the tutorial outside the repository after
 `./Allrun [-problem layered] -mesh hex|tet -N 10`. In cardiacFoam,
 `python slab_leadfield_mms.py --check
-../../../src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H`
+$CARDIACFOAM_ROOT/src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H`
 compares the generated regions of the header.
 
 # Curved conductor {#sec-shell}
@@ -686,7 +686,7 @@ Meshes of the tutorial `leadFieldECG/sphericalShell` at $N=8$ (the tutorial defa
 ```bash
 python shell_mms.py --emit
 python shell_mms.py --self-check
-H=../../../src/verificationModels/ecgVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/ecgVerification
 python shell_mms.py --check $H/manufacturedShellLeadFieldECGReference.H
 python -m pytest test_shell_mms.py
 python docs/leadField/leadfield_reference.py --run-check SHELL_RUN

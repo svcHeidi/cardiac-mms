@@ -65,10 +65,12 @@ def test_psi_is_positive_outside_the_pinned_ball():
     assert sem.pinned_minimum(cps) > -1e-2
 
 
+@pytest.mark.cardiacfoam
 def test_header_up_to_date():
     assert sem.header_matches(sem.HEADER_PATH)
 
 
+@pytest.mark.cardiacfoam
 def test_other_headers_unchanged():
     assert smm.header_matches(smm.HEADER_PATH)
     assert shell_bidomain_mms.header_matches(shell_bidomain_mms.HEADER_PATH)

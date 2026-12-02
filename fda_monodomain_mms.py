@@ -35,8 +35,8 @@ file is left as it is.
 
     python fda_monodomain_mms.py --emit
     python fda_monodomain_mms.py --self-check
-    python fda_monodomain_mms.py --write ../../../src/verificationModels/monodomainVerification/manufacturedFDAReference.H
-    python fda_monodomain_mms.py --check ../../../src/verificationModels/monodomainVerification/manufacturedFDAReference.H
+    python fda_monodomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedFDAReference.H
+    python fda_monodomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedFDAReference.H
 """
 
 import functools
@@ -305,8 +305,7 @@ def fda_header_regions(text):
     return out
 
 
-HEADER_PATH = ("../../../src/verificationModels/monodomainVerification/"
-               "manufacturedFDAReference.H")
+HEADER_PATH = codegen.header_path("monodomainVerification", "manufacturedFDAReference.H")
 HEADER_PATHS = {"manufacturedFDAReference.H": HEADER_PATH}
 HEADERS = {"manufacturedFDAReference.H": fda_header_regions}
 

@@ -88,8 +88,8 @@ rates hold exactly on the exact fields (@sec-fda, @sec-shell).
 
 ## Reading and regenerating {#sec-regenerate}
 
-The generators live in `tutorials/manufacturedSolutions/generators/` of the
-cardiacFoam repository. Each case has one sympy generator `<case>_mms.py` that
+The generators live in the top directory of the repository that holds this
+document. Each case has one sympy generator `<case>_mms.py` that
 writes
 
 - `reference/<case>.py`, a NumPy-only module with the exact fields, sources
@@ -235,7 +235,7 @@ Meshes of the unit cube from the tutorial `monodomain/cube` (`-dim 3`), made by 
 ```bash
 python fda_monodomain_mms.py --emit
 python fda_monodomain_mms.py --self-check
-H=../../../src/verificationModels/monodomainVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification
 python fda_monodomain_mms.py --check $H/manufacturedFDAReference.H
 ```
 
@@ -320,7 +320,7 @@ $u_1$ and $u_2$ hold on the exact fields.
 ```bash
 python rotated_monodomain_mms.py --emit
 python rotated_monodomain_mms.py --self-check
-H=../../../src/verificationModels/monodomainVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification
 python rotated_monodomain_mms.py --check \
     $H/manufacturedAnisotropicMonodomainReference.H
 ```
@@ -475,7 +475,7 @@ Meshes of the shell from the tutorial `monodomain/sphericalShell`, made by the m
 ```bash
 python shell_monodomain_mms.py --emit
 python shell_monodomain_mms.py --self-check
-H=../../../src/verificationModels/monodomainVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification
 python shell_monodomain_mms.py --check $H/manufacturedShellMonodomainReference.H
 ```
 
@@ -566,7 +566,7 @@ an electrode placed on the evaluation point.
 ```bash
 python pseudo_ecg_mms.py --emit
 python pseudo_ecg_mms.py --self-check
-H=../../../src/verificationModels/monodomainVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification
 python pseudo_ecg_mms.py --check $H/manufacturedFDAReference.H
 python pseudo_ecg_mms.py --check $H/manufacturedAnisotropicMonodomainReference.H
 ```

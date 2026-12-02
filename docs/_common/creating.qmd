@@ -1,8 +1,8 @@
 ## Creating a new manufactured solution {#sec-creating}
 
-A new manufactured solution is a new generator in
-`tutorials/manufacturedSolutions/generators/`. The steps below go from a copy
-of the template to a case that cardiacFoam runs and checks.
+A new manufactured solution is a new generator in the top directory of the
+repository. The steps below go from a copy of the template to a case that
+cardiacFoam runs and checks.
 
 ### Copy the template
 

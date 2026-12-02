@@ -31,8 +31,8 @@ psi has critical points on the walls (where the wave collides behind the
 cavity); there the metric sqrt(grad psi . M grad psi) is not differentiable,
 which is the feature of the solution.
 
-    python shell_eikonal_mms.py --write ../../../src/verificationModels/eikonalVerification/manufacturedShellEikonalReference.H
-    python shell_eikonal_mms.py --check ../../../src/verificationModels/eikonalVerification/manufacturedShellEikonalReference.H
+    python shell_eikonal_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification/manufacturedShellEikonalReference.H
+    python shell_eikonal_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification/manufacturedShellEikonalReference.H
     python shell_eikonal_mms.py --report [--c0 VALUE]
     python shell_eikonal_mms.py --self-check [--c0 VALUE]
     python shell_eikonal_mms.py --emit
@@ -56,7 +56,9 @@ from mms_common.latex_emit import emit_latex_fragment
 HERE = os.path.dirname(os.path.abspath(__file__))
 REFERENCE_NAME = "shell_eikonal"
 HEADER_NAME = "manufacturedShellEikonalReference.H"
-HEADER_PATH = "../../../src/verificationModels/eikonalVerification/" + HEADER_NAME
+HEADER_PATH = codegen.header_path("eikonalVerification", HEADER_NAME)
+# The path the emitted header names for --write: fixed text, whatever CARDIACFOAM_ROOT is
+HEADER_USAGE_PATH = "$CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification/" + HEADER_NAME
 SAMPLE_DPS = 30
 
 SCALAR_PARAMS = ("r1", "r2", "gamma1", "gamma2", "gil", "git", "gin", "theta0", "theta1",
@@ -644,7 +646,7 @@ Description
 
 def generate_header():
     guard = "manufacturedShellEikonalReference_H"
-    L = [LICENSE % (HEADER_PATH, sp.__version__)]
+    L = [LICENSE % (HEADER_USAGE_PATH, sp.__version__)]
     L += ["#ifndef " + guard, "#define " + guard, ""]
     L += codegen.INCLUDES
     L += ["namespace Foam", "{", "namespace shellEikonalMMS", "{", ""]

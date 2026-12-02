@@ -1,3 +1,0 @@
-mmsParity.C
-
-EXE = $(PWD)/mmsParity

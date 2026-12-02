@@ -16,8 +16,8 @@ latex/shell_monodomain_*.tex: lambda, omega, the fibre frame and sigma, the
 wall normals and d_j, hhat, m_j, m, F, V_m and g.  div(sigma grad F) is not
 printed; it is divSigmaGradF of the reference module.
 
-    python shell_monodomain_mms.py --write ../../../src/verificationModels/monodomainVerification/manufacturedShellMonodomainReference.H
-    python shell_monodomain_mms.py --check ../../../src/verificationModels/monodomainVerification/manufacturedShellMonodomainReference.H
+    python shell_monodomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedShellMonodomainReference.H
+    python shell_monodomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedShellMonodomainReference.H
     python shell_monodomain_mms.py --emit
     python shell_monodomain_mms.py --self-check
 """
@@ -42,7 +42,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REFERENCE_NAME = "shell_monodomain"
 
 HEADER_NAME = "manufacturedShellMonodomainReference.H"
-HEADER_PATH = "../../../src/verificationModels/monodomainVerification/" + HEADER_NAME
+HEADER_PATH = codegen.header_path("monodomainVerification", HEADER_NAME)
+# The path the emitted header names for --write: fixed text, whatever CARDIACFOAM_ROOT is
+HEADER_USAGE_PATH = "$CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/" + HEADER_NAME
 SAMPLE_DPS = 30
 
 SCALAR_PARAMS = ("r1", "r2", "gamma1", "gamma2", "k",
@@ -553,7 +555,7 @@ Description
 
 def generate_header():
     guard = "manufacturedShellMonodomainReference_H"
-    L = [LICENSE % (HEADER_PATH, sp.__version__)]
+    L = [LICENSE % (HEADER_USAGE_PATH, sp.__version__)]
     L += ["#ifndef " + guard, "#define " + guard, ""]
     L += codegen.INCLUDES
     L += ["namespace Foam", "{", "namespace shellMonodomainMMS", "{", ""]

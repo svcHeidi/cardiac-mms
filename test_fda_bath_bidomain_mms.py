@@ -10,13 +10,14 @@ import fda_bath_bidomain_mms as fbb
 import fda_bidomain_mms as fbm
 import fda_monodomain_mms as fmm
 import slab_leadfield_mms as slm
+import mms_codegen as codegen
 
 DIMS = (1, 2, 3)
 x, y, z, t = fbb.x, fbb.y, fbb.z, fbb.t
 k, alpha, se = fbb.k, fbb.alpha, fbb.se
-CASE = os.path.join(fbb.HERE, "..", "bathBidomain", "slab")
-IONIC = os.path.join(fbb.HERE, "..", "..", "..", "src", "ionicModels", "verificationModels",
-                     "bathBidomainFDAManufactured", "bathBidomainFDAManufactured_2014.H")
+CASE = codegen.cardiacfoam_path("tutorials", "manufacturedSolutions", "bathBidomain", "slab")
+IONIC = codegen.cardiacfoam_path("src", "ionicModels", "verificationModels",
+                                 "bathBidomainFDAManufactured", "bathBidomainFDAManufactured_2014.H")
 
 
 def _zero(e):
@@ -133,15 +134,18 @@ def test_tutorial_matches():
 # ---------------------------------------------------- C++ header regions ----
 
 @pytest.mark.parametrize("name", sorted(fbb.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert fbb.header_matches(fbb.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(fbb.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert fbb.main(["--check", fbb.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in fbb.HEADER_PATHS.items():
@@ -204,8 +208,8 @@ def test_parity_bath(d):
             k="%.17g" % par[0], alpha="%.17g" % par[1], se="%.17g" % par[2])
 
 
-METRICS = os.path.join(fbb.HERE, "..", "..", "..", "applications", "utilities",
-                       "bathBidomainInterfaceMetrics", "bathBidomainInterfaceMetrics.C")
+METRICS = codegen.cardiacfoam_path("applications", "utilities",
+                                   "bathBidomainInterfaceMetrics", "bathBidomainInterfaceMetrics.C")
 
 
 @pytest.mark.skipif(not os.path.exists(METRICS), reason="cardiacFoam-only")

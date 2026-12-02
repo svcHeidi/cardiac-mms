@@ -36,8 +36,8 @@ compares, the generated regions of manufacturedFDABathBidomainReference.H.
 
     python fda_bath_bidomain_mms.py --emit
     python fda_bath_bidomain_mms.py --self-check
-    python fda_bath_bidomain_mms.py --write ../../../src/verificationModels/bathBidomainVerification/manufacturedFDABathBidomainReference.H
-    python fda_bath_bidomain_mms.py --check ../../../src/verificationModels/bathBidomainVerification/manufacturedFDABathBidomainReference.H
+    python fda_bath_bidomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification/manufacturedFDABathBidomainReference.H
+    python fda_bath_bidomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification/manufacturedFDABathBidomainReference.H
 """
 
 import functools
@@ -356,8 +356,7 @@ def bath_header_regions(text):
     return out
 
 
-HEADER_PATH = ("../../../src/verificationModels/bathBidomainVerification/"
-               "manufacturedFDABathBidomainReference.H")
+HEADER_PATH = codegen.header_path("bathBidomainVerification", "manufacturedFDABathBidomainReference.H")
 HEADER_PATHS = {"manufacturedFDABathBidomainReference.H": HEADER_PATH}
 HEADERS = {"manufacturedFDABathBidomainReference.H": bath_header_regions}
 

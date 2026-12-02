@@ -31,8 +31,8 @@ symmetric there: div(K grad F) is written for a general constant tensor).
 
     python rotated_monodomain_mms.py --emit
     python rotated_monodomain_mms.py --self-check
-    python rotated_monodomain_mms.py --write ../../../src/verificationModels/monodomainVerification/manufacturedAnisotropicMonodomainReference.H
-    python rotated_monodomain_mms.py --check ../../../src/verificationModels/monodomainVerification/manufacturedAnisotropicMonodomainReference.H
+    python rotated_monodomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedAnisotropicMonodomainReference.H
+    python rotated_monodomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedAnisotropicMonodomainReference.H
 """
 
 import functools
@@ -239,8 +239,7 @@ def anisotropic_header_regions(text):
     return out
 
 
-HEADER_PATH = ("../../../src/verificationModels/monodomainVerification/"
-               "manufacturedAnisotropicMonodomainReference.H")
+HEADER_PATH = codegen.header_path("monodomainVerification", "manufacturedAnisotropicMonodomainReference.H")
 HEADER_PATHS = {"manufacturedAnisotropicMonodomainReference.H": HEADER_PATH}
 HEADERS = {"manufacturedAnisotropicMonodomainReference.H": anisotropic_header_regions}
 

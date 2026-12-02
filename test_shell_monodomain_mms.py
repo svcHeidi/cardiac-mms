@@ -30,6 +30,7 @@ def test_rich_on_the_walls():
     assert tangential_gradient > 1e-2
 
 
+@pytest.mark.cardiacfoam
 def test_header_up_to_date():
     assert smm.header_matches(smm.HEADER_PATH)
 

@@ -76,6 +76,7 @@ REGION_HEADERS = ("manufacturedFDAReference.H",
 
 
 @pytest.mark.parametrize("header", REGION_HEADERS)
+@pytest.mark.cardiacfoam
 def test_every_marker_owned_by_exactly_one_generator(header):
     import importlib
     owners, path = {}, None

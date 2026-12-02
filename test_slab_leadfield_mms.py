@@ -8,9 +8,10 @@ import pytest
 import sympy as sp
 
 import slab_leadfield_mms as slm
+import mms_codegen as codegen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CASE = os.path.join(HERE, "..", "leadFieldECG")
+CASE = codegen.cardiacfoam_path("tutorials", "manufacturedSolutions", "leadFieldECG")
 DOCS_REFERENCE = os.path.join(HERE, "docs", "leadField", "leadfield_reference.py")
 
 
@@ -68,15 +69,18 @@ def test_emitted_numpy_matches_sympy():
 # ---------------------------------------------------- C++ header regions ----
 
 @pytest.mark.parametrize("name", sorted(slm.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert slm.header_matches(slm.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(slm.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert slm.main(["--check", slm.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in slm.HEADER_PATHS.items():

@@ -124,9 +124,17 @@ BUILTIN_SHELL_ELECTRODES = {
     "E4": (-0.6, 1.2, -1.2), "E5": (1.2, -0.96, -1.28)}
 
 
+def _case_file(case_dir):
+    """electroProperties of a tutorial case of the cardiacFoam checkout named by
+    CARDIACFOAM_ROOT; a path that does not exist when the variable is unset."""
+    root = os.environ.get("CARDIACFOAM_ROOT") or "CARDIACFOAM_ROOT-not-set"
+    return os.path.join(root, "tutorials", "manufacturedSolutions", case_dir,
+                        "constant", "electroProperties")
+
+
 def tutorial_electrodes(case_dir):
     """Cube electrodes of a tutorial's electroProperties; the built-in set when absent."""
-    path = os.path.join(GENERATORS, "..", case_dir, "constant", "electroProperties")
+    path = _case_file(case_dir)
     found = read_electrodes(path) if os.path.exists(path) else {}
     if not found:
         print("note: %s not found; using the built-in cube electrode set" % path)
@@ -135,7 +143,7 @@ def tutorial_electrodes(case_dir):
 
 def shell_electrodes(case_dir):
     """E1-E5 of a tutorial's sphericalShell case; the built-in set when absent."""
-    path = os.path.join(GENERATORS, "..", case_dir, "constant", "electroProperties")
+    path = _case_file(case_dir)
     found = read_electrodes(path) if os.path.exists(path) else {}
     if not found:
         print("note: %s not found; using the built-in shell electrode set" % path)

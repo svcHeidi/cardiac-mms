@@ -127,8 +127,8 @@ $L_2=(\sum_cV_ce_c^2/\sum_cV_c)^{1/2}$, $L_\infty=\max_c|e_c|$.
 
 ## Reading and regenerating {#sec-regenerate}
 
-The generators live in `tutorials/manufacturedSolutions/generators/` of the
-cardiacFoam repository. Each problem has one sympy generator `<case>_mms.py`
+The generators live in the top directory of the repository that holds this
+document. Each problem has one sympy generator `<case>_mms.py`
 that writes
 
 - `reference/<case>.py`, a NumPy-only module with the exact fields and
@@ -575,7 +575,7 @@ Meshes of the shell from the tutorial `manufacturedSolutions/bidomain/sphericalS
 ```bash
 python shell_bidomain_mms.py --emit
 python shell_bidomain_mms.py --self-check
-H=../../../src/verificationModels/bidomainVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification
 python shell_bidomain_mms.py --check $H/manufacturedShellBidomainReference.H
 R=../bidomain/sphericalShell/setup/studies/hexConvergence/results
 python docs/bidomain/bidomain_reference.py --run-check shell=$R/sealed_hex_N8_s1
@@ -768,7 +768,7 @@ the generator.
 ```bash
 python fda_bath_bidomain_mms.py --emit
 python fda_bath_bidomain_mms.py --self-check
-H=../../../src/verificationModels/bathBidomainVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification
 python fda_bath_bidomain_mms.py --check $H/manufacturedFDABathBidomainReference.H
 ```
 
@@ -933,7 +933,7 @@ and both parameter sets:
 ```bash
 python bath_shell_bidomain_mms.py --emit
 python bath_shell_bidomain_mms.py --self-check
-H=../../../src/verificationModels/bathBidomainVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification
 python bath_shell_bidomain_mms.py --check $H/manufacturedShellBathBidomainReference.H
 ```
 

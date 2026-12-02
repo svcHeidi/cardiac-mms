@@ -207,6 +207,23 @@ def resolve(module_file, path):
     return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(module_file)), path))
 
 
+UNSET_ROOT = "CARDIACFOAM_ROOT-not-set"
+
+
+def cardiacfoam_path(*parts):
+    """A path inside the cardiacFoam checkout named by $CARDIACFOAM_ROOT.  With
+    the variable unset it lies under UNSET_ROOT, which does not exist, so a
+    read fails by name and the tests marked `cardiacfoam` are skipped."""
+    return os.path.join(os.environ.get("CARDIACFOAM_ROOT") or UNSET_ROOT, *parts)
+
+
+def header_path(subdir, name):
+    """Default location of the C++ header `name` in a cardiacFoam checkout:
+    $CARDIACFOAM_ROOT/src/verificationModels/<subdir>/<name>.  --write and
+    --check take their path on the command line and do not use it."""
+    return cardiacfoam_path("src", "verificationModels", subdir, name)
+
+
 def header_matches(module_file, generate, path, text=None):
     path = resolve(module_file, path)
     if not os.path.exists(path):

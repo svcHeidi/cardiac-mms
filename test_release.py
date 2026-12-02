@@ -85,7 +85,7 @@ def test_every_fragment_is_included():
 
 def _copy_release(dest):
     shutil.copytree(HERE, dest, ignore=shutil.ignore_patterns(
-        "parity", ".venv", "__pycache__", ".pytest_cache", "*_files", ".quarto"))
+        ".venv", "__pycache__", ".pytest_cache", "*_files", ".quarto"))
 
 
 @pytest.mark.slow

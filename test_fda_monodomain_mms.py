@@ -102,15 +102,18 @@ def test_parity_fda(d):
 
 
 @pytest.mark.parametrize("name", sorted(fda.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert fda.header_matches(fda.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(fda.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert fda.main(["--check", fda.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in fda.HEADER_PATHS.items():

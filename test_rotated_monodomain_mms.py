@@ -91,15 +91,18 @@ def test_parity_rotated():
 
 
 @pytest.mark.parametrize("name", sorted(rot.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert rot.header_matches(rot.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(rot.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert rot.main(["--check", rot.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in rot.HEADER_PATHS.items():

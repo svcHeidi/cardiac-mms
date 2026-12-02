@@ -39,8 +39,8 @@ guards, sigma_g and the template derivative stay hand-written.
 
     python eikonal_ecg_mms.py --emit
     python eikonal_ecg_mms.py --self-check
-    python eikonal_ecg_mms.py --write ../../../src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
-    python eikonal_ecg_mms.py --check ../../../src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
+    python eikonal_ecg_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
+    python eikonal_ecg_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification/manufacturedEikonalReference.H
 """
 
 import os

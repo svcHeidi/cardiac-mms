@@ -7,6 +7,7 @@ import pytest
 
 import shell_bidomain_mms as sbm
 import shell_monodomain_mms as smm
+import mms_codegen as codegen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -38,10 +39,12 @@ def test_Fi_equals_monodomain_F():
     assert sbm.max_difference_to_monodomain_F() < 1e-13
 
 
+@pytest.mark.cardiacfoam
 def test_header_up_to_date():
     assert sbm.header_matches(sbm.HEADER_PATH)
 
 
+@pytest.mark.cardiacfoam
 def test_other_headers_unchanged():
     assert smm.header_matches(smm.HEADER_PATH)
 
@@ -96,8 +99,8 @@ def test_numpy_reference_matches_lambdify(which):
         close(G6, sbm.evaluate(name, pts, params))
 
 
-SHELL_CASE = os.path.join(HERE, "..", "bidomain", "sphericalShell", "constant",
-                          "electroProperties")
+SHELL_CASE = codegen.cardiacfoam_path("tutorials", "manufacturedSolutions", "bidomain", "sphericalShell", "constant",
+                                      "electroProperties")
 
 
 @pytest.mark.skipif(not os.path.exists(SHELL_CASE),

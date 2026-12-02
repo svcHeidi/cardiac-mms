@@ -1,17 +1,17 @@
 # Manufactured-solution generators
 
 One sympy generator per manufactured solution of the monodomain, bidomain,
-eikonal-diffusion and lead-field ECG cases under
-`tutorials/manufacturedSolutions/`, the four documents that describe how each
-one is built, and the NumPy reference modules other codes can import. Each
+bath-bidomain, eikonal-diffusion and lead-field ECG problems against which
+cardiacFoam verifies its solvers, the four documents that describe how each one
+is built, and the NumPy reference modules other codes can import. Each
 generator checks its construction before it writes anything and emits:
 
 - `reference/<case>.py`: a NumPy-only module with the exact fields, sources
   and, for the ECG and junction cases, the reference quadratures (all
   generators except `shell_mms.py` and `bath_shell_bidomain_mms.py`);
 - `latex/<case>_*.tex`: the formula fragments the documents print;
-- for cardiacFoam only, the generated regions (or the whole) of a C++
-  reference header under `src/verificationModels/`.
+- optionally, the generated regions (or the whole) of a C++ reference header of
+  a cardiacFoam checkout (see "cardiacFoam outputs").
 
 The documents are `docs/monodomain/monodomain_mms.pdf`,
 `docs/eikonal/eikonal_mms.pdf`, `docs/bidomain/bidomain_mms.pdf` and
@@ -45,16 +45,16 @@ no solver output.
 | `latex/` | emitted LaTeX fragments |
 | `docs/_common/` | document preamble, nomenclature, bibliography and figure style (`figstyle.py`) |
 | `docs/monodomain/`, `docs/eikonal/`, `docs/bidomain/`, `docs/leadField/` | Quarto entry file `<equation>_mms.qmd` (front matter), its includable text `_<equation>_body.qmd`, rendered PDF, figure script `figures.py` and `figures/` |
-| `docs/bidomain/bidomain_reference.py`, `docs/leadField/leadfield_reference.py` | checks that the tutorial dictionaries match the generators, and comparison of the exact fields with finished runs (`--run-check`); the lead-field module takes the slab and layered potentials from `reference/slab_leadfield.py` |
+| `docs/bidomain/bidomain_reference.py`, `docs/leadField/leadfield_reference.py` | the exact fields the figures evaluate; with a cardiacFoam checkout, checks that the tutorial dictionaries match the generators and compares the exact fields with finished runs (`--run-check`); the lead-field module takes the slab and layered potentials from `reference/slab_leadfield.py` |
 | `test_*.py` | generator tests; `test_release.py` holds the release checks |
 | `requirements.txt` | Python dependencies |
-| `parity/` | cardiacFoam-only: OpenFOAM applications comparing the C++ headers (`mmsParity`) and the C++ class `pvjContinuumReference` (`pvjContinuum/`, run by `pvj_parity.py`) with the NumPy references |
 
 ## Cases that use each generator
 
-The tutorial case of a generator is `tutorials/manufacturedSolutions/<case>`;
-the case README links back to the generator and the section of the documents
-that define its problem.
+The cardiacFoam tutorial case of a generator is
+`tutorials/manufacturedSolutions/<case>` of the cardiacFoam repository; the case
+README links back to the generator and the section of the documents that define
+its problem.
 
 | generator | cases |
 |---|---|
@@ -84,7 +84,6 @@ From a fresh clone, regenerate everything and check that it matches the
 committed files (Python 3, Quarto and a TeX distribution; see "Setup"):
 
 ```bash
-cd tutorials/manufacturedSolutions/generators
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 for g in fda_monodomain rotated_monodomain shell_monodomain pseudo_ecg \
          graph_monodomain coupled_1d3d radial_eikonal cartesian_eikonal eikonal_ecg \
@@ -110,7 +109,8 @@ folder with a new environment. The sections below explain each step.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-Every command below runs from this folder with that environment
+Every command below runs from the top directory of this repository with that
+environment
 (`.venv/bin/python`, or `source .venv/bin/activate`). `requirements.txt` pins
 the versions that produced the committed outputs.
 
@@ -118,9 +118,9 @@ Outside Python:
 
 - `quarto render` and the slow release test need [Quarto](https://quarto.org)
   and a TeX distribution with `pdflatex` (TeX Live or MiKTeX);
-- the mesh figures need OpenFOAM and gmsh, to mesh a tutorial case; the
-  parity harness needs OpenFOAM and a cardiacFoam source tree (see
-  "cardiacFoam only").
+- the mesh figures need OpenFOAM, gmsh and the tutorial cases of a cardiacFoam
+  checkout, to mesh them; the checks of the C++ headers need a cardiacFoam
+  checkout (see "cardiacFoam outputs").
 
 The generators, their self-checks, the NumPy references and the analytic
 figures need neither.
@@ -261,7 +261,7 @@ python -m pytest -m "not slow"
 python -m pytest -m slow test_release.py
 ```
 
-The slow test copies this folder without `parity/` and `.venv/` to a temporary
+The slow test copies this repository without `.venv/` to a temporary
 directory, builds a fresh environment from `requirements.txt`, runs every
 generator with `--emit` and `--self-check` and renders the four documents.
 
@@ -285,15 +285,24 @@ parity entry and tutorial case, with the checklist of traps and the check
 that catches each, is `docs/_common/creating.qmd`, printed as "Creating a new
 manufactured solution" in every document.
 
-## cardiacFoam only
+## cardiacFoam outputs
 
-`parity/` and the `--check PATH` / `--write PATH` options of the generators
-that own a C++ header need a cardiacFoam source tree and, for `parity/`, an
-OpenFOAM environment. Users of the release do not need them. `--write` runs
-every self-check first and writes nothing if one fails; a relative path is
-taken against this directory; `--check` exits 1 on a difference.
+The generators that own a C++ header take `--check PATH` and `--write PATH`.
+The headers are those of a [cardiacFoam](https://github.com/solids4foam/cardiacFoam)
+checkout, under `src/verificationModels/`; no other use needs these options.
+`--write` runs every self-check first and writes nothing if one fails; a
+relative path is taken against this directory; `--check` exits 1 on a
+difference.
 
-| generator | header (under `../../../src/verificationModels/`) |
+Set `CARDIACFOAM_ROOT` to the top directory of a cardiacFoam checkout to run the
+tests marked `cardiacfoam`: the comparison of every header with its generator,
+the comparison of the tutorial dictionaries with the generators and, where
+OpenFOAM is installed, the parity tests that run cardiacFoam's compiled
+evaluators from `tutorials/manufacturedSolutions/parity/` of that checkout.
+Without the variable these tests are skipped and `python -m pytest` needs
+Python only.
+
+| generator | header (under `$CARDIACFOAM_ROOT/src/verificationModels/`) |
 |---|---|
 | `fda_monodomain_mms.py` | `monodomainVerification/manufacturedFDAReference.H` (generated regions) |
 | `rotated_monodomain_mms.py` | `monodomainVerification/manufacturedAnisotropicMonodomainReference.H` (generated regions) |
@@ -315,24 +324,19 @@ shell headers are written whole. Each records the sympy version that produced
 it, and `--check` compares text exactly, so it holds only for that version.
 
 ```bash
-python fda_monodomain_mms.py --check ../../../src/verificationModels/monodomainVerification/manufacturedFDAReference.H
-python fda_bidomain_mms.py --check ../../../src/verificationModels/bidomainVerification/manufacturedFDABidomainReference.H
-python fda_bath_bidomain_mms.py --check ../../../src/verificationModels/bathBidomainVerification/manufacturedFDABathBidomainReference.H
-python slab_leadfield_mms.py --check ../../../src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H
-python -m pytest parity/test_parity.py
+python fda_monodomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedFDAReference.H
+python fda_bidomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification/manufacturedFDABidomainReference.H
+python fda_bath_bidomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification/manufacturedFDABathBidomainReference.H
+python slab_leadfield_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/ecgVerification/manufacturedLeadFieldECGReference.H
+CARDIACFOAM_ROOT=/path/to/cardiacFoam python -m pytest -m cardiacfoam
 ```
 
-`parity/test_parity.py` fails, rather than skips, without OpenFOAM; the
-per-generator parity tests skip with "parity harness absent (cardiacFoam-only)"
-when `parity/` or the OpenFOAM environment is missing.
-
-`mmsParity radial` evaluates the radial eikonal field of
-`manufacturedRadialEikonalReference.H`; `test_radial_eikonal_mms.py` compares it with
-`reference/radial_eikonal.py`. The junction on a mesh is compared by a second application,
-`parity/pvjContinuum/pvjContinuumParity`, which compiles `pvjContinuumReference.C` and runs
-it on a polyMesh written by `parity/pvj_parity.py`; `test_pvj_continuum.py` builds it with
-`wmake`, runs it on warped hexahedral, Kuhn tetrahedral and curved shell-sector meshes and
-compares cell volumes and centres, the support integrals and the cell integrals.
+A parity test skips with "parity harness absent (cardiacFoam-only)" when the
+harness or the OpenFOAM environment is missing. The harness evaluates the
+compiled headers and the class `pvjContinuumReference` of cardiacFoam and
+compares them with `reference/` (the radial eikonal field with
+`reference/radial_eikonal.py`, the junction on a mesh with
+`reference/pvj_continuum.py`).
 
 ## Sealed-shell generators
 
@@ -393,7 +397,7 @@ zone, a component and the reference value; the verifier compares its compiled
 functions against them at start-up.
 
 ```bash
-python shell_bidomain_mms.py --write ../../../src/verificationModels/bidomainVerification/manufacturedShellBidomainReference.H
+python shell_bidomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification/manufacturedShellBidomainReference.H
 python -m pytest test_shell_bidomain_mms.py
 ```
 

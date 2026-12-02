@@ -117,15 +117,18 @@ def test_parity_eikonal(d, c0, name):
 
 
 @pytest.mark.parametrize("name", sorted(eik.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert eik.header_matches(eik.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(eik.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert eik.main(["--check", eik.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in eik.HEADER_PATHS.items():

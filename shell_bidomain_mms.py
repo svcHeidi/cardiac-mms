@@ -26,8 +26,8 @@ latex/shell_*.tex are written by shell_monodomain_mms.py.
 
     python shell_bidomain_mms.py --emit
     python shell_bidomain_mms.py --self-check
-    python shell_bidomain_mms.py --write ../../../src/verificationModels/bidomainVerification/manufacturedShellBidomainReference.H
-    python shell_bidomain_mms.py --check ../../../src/verificationModels/bidomainVerification/manufacturedShellBidomainReference.H
+    python shell_bidomain_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification/manufacturedShellBidomainReference.H
+    python shell_bidomain_mms.py --check $CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification/manufacturedShellBidomainReference.H
 """
 
 import argparse
@@ -52,7 +52,9 @@ PHIE_REF_POINT = (0.6, 0.3, 0.2)
 PHIE_REF_VALUE = 0
 
 HEADER_NAME = "manufacturedShellBidomainReference.H"
-HEADER_PATH = "../../../src/verificationModels/bidomainVerification/" + HEADER_NAME
+HEADER_PATH = codegen.header_path("bidomainVerification", HEADER_NAME)
+# The path the emitted header names for --write: fixed text, whatever CARDIACFOAM_ROOT is
+HEADER_USAGE_PATH = "$CARDIACFOAM_ROOT/src/verificationModels/bidomainVerification/" + HEADER_NAME
 SAMPLE_DPS = 30
 
 SCALAR_PARAMS = ("r1", "r2", "gamma1", "gamma2", "k",
@@ -573,7 +575,7 @@ Description
 
 def generate_header():
     guard = "manufacturedShellBidomainReference_H"
-    L = [LICENSE % (HEADER_PATH, sp.__version__)]
+    L = [LICENSE % (HEADER_USAGE_PATH, sp.__version__)]
     L += ["#ifndef " + guard, "#define " + guard, ""]
     L += codegen.INCLUDES
     L += ["namespace Foam", "{", "namespace shellBidomainMMS", "{", ""]

@@ -8,10 +8,11 @@ import sympy as sp
 
 import fda_bidomain_mms as fbm
 import fda_monodomain_mms as fmm
+import mms_codegen as codegen
 
 DIMS = (1, 2, 3)
 x, y, z, t = fbm.x, fbm.y, fbm.z, fbm.t
-TUTORIAL = os.path.join(fbm.HERE, "..", "bidomain", "cube", "constant", "electroProperties")
+TUTORIAL = codegen.cardiacfoam_path("tutorials", "manufacturedSolutions", "bidomain", "cube", "constant", "electroProperties")
 DOCS_REFERENCE = os.path.join(fbm.HERE, "docs", "bidomain", "bidomain_reference.py")
 
 
@@ -88,15 +89,18 @@ def test_point_expressions_are_the_fields(d):
 
 
 @pytest.mark.parametrize("name", sorted(fbm.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert fbm.header_matches(fbm.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(fbm.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert fbm.main(["--check", fbm.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in fbm.HEADER_PATHS.items():

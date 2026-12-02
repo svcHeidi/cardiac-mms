@@ -1,6 +1,8 @@
 import os
 import tempfile
 
+import pytest
+
 import shell_mms as S
 
 
@@ -36,8 +38,9 @@ def test_ionic_closure():
     S.check_ionic_closure()
 
 
+@pytest.mark.cardiacfoam
 def test_header_check():
-    assert S.header_matches("../../../src/verificationModels/ecgVerification/manufacturedShellLeadFieldECGReference.H")
+    assert S.header_matches(S.HEADER_PATH)
 
 
 def test_emitted_files_up_to_date():

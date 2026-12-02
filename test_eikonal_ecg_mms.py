@@ -8,11 +8,12 @@ import sympy as sp
 
 import cartesian_eikonal_mms as eik
 import eikonal_ecg_mms as ecg
+import mms_codegen as codegen
 
 DIMS = (1, 2, 3)
 SIGMAS = {"rotated": eik.SIGMA_ROTATED, "axis": eik.SIGMA_AXIS}
-ELECTRODE_FILE = os.path.join(
-    ecg.HERE, "..", "eikonal", "cube", "constant", "electroProperties")
+ELECTRODE_FILE = codegen.cardiacfoam_path(
+    "tutorials", "manufacturedSolutions", "eikonal", "cube", "constant", "electroProperties")
 BUILTIN_ELECTRODES = [(-0.5, 0.5, 0.5), (1.5, 0.5, 0.5), (1.2, 0.23, 0.61),
                       (1.35, 0.74, 0.28), (1.55, 0.41, 0.83)]
 
@@ -237,15 +238,18 @@ def test_parity_bound_detects_a_perturbed_rise(d):
 
 
 @pytest.mark.parametrize("name", sorted(ecg.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert ecg.header_matches(ecg.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(ecg.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert ecg.main(["--check", ecg.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in ecg.HEADER_PATHS.items():

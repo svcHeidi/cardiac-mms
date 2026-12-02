@@ -27,7 +27,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GENERATORS = os.path.abspath(os.path.join(HERE, "..", ".."))
-TUTORIALS = os.path.abspath(os.path.join(GENERATORS, ".."))
+TUTORIALS = os.path.join(os.environ.get("CARDIACFOAM_ROOT") or "CARDIACFOAM_ROOT-not-set",
+                         "tutorials", "manufacturedSolutions")
 SLAB_CASE = os.path.join(TUTORIALS, "leadFieldECG")
 SHELL_CASE = os.path.join(SLAB_CASE, "sphericalShell")
 

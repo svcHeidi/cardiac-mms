@@ -5,9 +5,10 @@ import tempfile
 import pytest
 
 import bath_shell_bidomain_mms as B
+import mms_codegen as codegen
 
 
-CASE = os.path.join(B.HERE, "..", "bathBidomain", "sphericalShell")
+CASE = codegen.cardiacfoam_path("tutorials", "manufacturedSolutions", "bathBidomain", "sphericalShell")
 
 
 @pytest.mark.skipif(not os.path.isdir(CASE), reason="tutorial case absent (cardiacFoam-only)")
@@ -75,6 +76,7 @@ def test_reference_point():
 # Regenerating the header takes about half an hour (sympy cse of the
 # sources of both outer closures): run it with pytest -m slow
 @pytest.mark.slow
+@pytest.mark.cardiacfoam
 def test_header_check():
     assert B.header_matches(B.HEADER_PATH)
 

@@ -38,8 +38,8 @@ quadrature stay hand-written.
 
     python pseudo_ecg_mms.py --emit
     python pseudo_ecg_mms.py --self-check
-    python pseudo_ecg_mms.py --write ../../../src/verificationModels/monodomainVerification/manufacturedFDAReference.H
-    python pseudo_ecg_mms.py --write ../../../src/verificationModels/monodomainVerification/manufacturedAnisotropicMonodomainReference.H
+    python pseudo_ecg_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedFDAReference.H
+    python pseudo_ecg_mms.py --write $CARDIACFOAM_ROOT/src/verificationModels/monodomainVerification/manufacturedAnisotropicMonodomainReference.H
     python pseudo_ecg_mms.py --check <either header>
 """
 
@@ -342,11 +342,10 @@ def anisotropic_header_regions(text):
     return out
 
 
-_SRC = "../../../src/verificationModels/monodomainVerification/"
 HEADER_PATHS = {
-    "manufacturedFDAReference.H": _SRC + "manufacturedFDAReference.H",
-    "manufacturedAnisotropicMonodomainReference.H":
-        _SRC + "manufacturedAnisotropicMonodomainReference.H",
+    name: codegen.header_path("monodomainVerification", name)
+    for name in ("manufacturedFDAReference.H",
+                 "manufacturedAnisotropicMonodomainReference.H")
 }
 HEADERS = {
     "manufacturedFDAReference.H": fda_header_regions,

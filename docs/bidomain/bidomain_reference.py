@@ -28,7 +28,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GENERATORS = os.path.abspath(os.path.join(HERE, "..", ".."))
-TUTORIAL = os.path.abspath(os.path.join(GENERATORS, "..", "bidomain"))
+TUTORIAL = os.path.join(os.environ.get("CARDIACFOAM_ROOT") or "CARDIACFOAM_ROOT-not-set",
+                        "tutorials", "manufacturedSolutions", "bidomain")
 sys.path.insert(0, GENERATORS)
 
 import shell_bidomain_mms as sbm  # noqa: E402
@@ -159,6 +160,9 @@ def shell_case_checks():
 
 
 def run_self_checks():
+    if not os.path.isdir(TUTORIAL):
+        raise SystemExit("--self-check compares the tutorial dictionaries of a cardiacFoam "
+                         "checkout: set CARDIACFOAM_ROOT to its top directory")
     fda_case_checks()
     shell_case_checks()
     print("the tutorial dictionaries match the generators")

@@ -9,20 +9,26 @@ import sympy as sp
 import fda_monodomain_mms as fda
 import pseudo_ecg_mms as ecg
 import rotated_monodomain_mms as rot
+import mms_codegen as codegen
 
 DIMS = (1, 2, 3)
-ELECTRODE_FILE = os.path.join(
-    ecg.HERE, "..", "monodomain", "cube", "constant", "electroProperties")
+ELECTRODE_FILE = codegen.cardiacfoam_path(
+    "tutorials", "manufacturedSolutions", "monodomain", "cube", "constant", "electroProperties")
 
 
 BUILTIN_ELECTRODES = [(-0.5, 0.5, 0.5), (1.5, 0.5, 0.5), (1.2, 0.23, 0.61),
                       (0.3, 0.6, 1.4), (0.55, 0.45, 0.5)]
 
 
+# E1-E5 of the tutorial electroProperties, all outside the unit cube
+TUTORIAL_ELECTRODES_FIRST_FIVE = [(-0.5, 0.5, 0.5), (1.5, 0.5, 0.5), (1.2, 0.23, 0.61),
+                                  (1.35, 0.74, 0.28), (1.55, 0.41, 0.83)]
+
+
 def tutorial_electrodes():
-    """The tutorial electrode set when present, else the built-in set."""
+    """The tutorial electrode set when present, else its first five electrodes."""
     if not os.path.exists(ELECTRODE_FILE):
-        return list(BUILTIN_ELECTRODES)
+        return list(TUTORIAL_ELECTRODES_FIRST_FIVE)
     pat = re.compile(r"^\s*([ER]\d+)\s+\(([^)]*)\);", re.M)
     with open(ELECTRODE_FILE) as fh:
         found = pat.findall(fh.read())
@@ -194,15 +200,18 @@ def test_parity_pseudo_ecg_rotated():
 
 
 @pytest.mark.parametrize("name", sorted(ecg.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_up_to_date(name):
     assert ecg.header_matches(ecg.HEADER_PATHS[name])
 
 
 @pytest.mark.parametrize("name", sorted(ecg.HEADER_PATHS))
+@pytest.mark.cardiacfoam
 def test_header_check_cli(name):
     assert ecg.main(["--check", ecg.HEADER_PATHS[name]]) == 0
 
 
+@pytest.mark.cardiacfoam
 def test_header_write_touches_only_regions(tmp_path):
     import mms_codegen as codegen
     for name, rel in ecg.HEADER_PATHS.items():

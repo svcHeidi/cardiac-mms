@@ -55,8 +55,8 @@ functional [@gima2002ionic] with the normalisation $c_{\mathrm{ECG}}=1$.
 
 ## Reading and regenerating {#sec-eikonal-regenerate}
 
-The generators live in `tutorials/manufacturedSolutions/generators/` of the
-cardiacFoam repository. Each case has one sympy generator `<case>_mms.py` that
+The generators live in the top directory of the repository that holds this
+document. Each case has one sympy generator `<case>_mms.py` that
 writes `reference/<case>.py`, a NumPy-only module with the exact fields,
 sources and reference quadratures, and `latex/<case>_*.tex`, the fragments
 printed in this document. Set up the environment once and run a generator
@@ -172,7 +172,7 @@ Meshes of the unit cube from the tutorial `eikonal/cube` (`-dim 3`), made by the
 ```bash
 python cartesian_eikonal_mms.py --emit
 python cartesian_eikonal_mms.py --self-check
-H=../../../src/verificationModels/eikonalVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification
 python cartesian_eikonal_mms.py --check $H/manufacturedEikonalReference.H
 ```
 
@@ -285,7 +285,7 @@ derivative of $U$.
 ```bash
 python eikonal_ecg_mms.py --emit
 python eikonal_ecg_mms.py --self-check
-H=../../../src/verificationModels/eikonalVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification
 python eikonal_ecg_mms.py --check $H/manufacturedEikonalReference.H
 ```
 
@@ -444,7 +444,7 @@ Meshes of the shell from the tutorial `eikonal/sphericalShell`, made by the mesh
 python shell_eikonal_mms.py --emit
 python shell_eikonal_mms.py --self-check [--c0 VALUE]
 python shell_eikonal_mms.py --report [--c0 VALUE]
-H=../../../src/verificationModels/eikonalVerification
+H=$CARDIACFOAM_ROOT/src/verificationModels/eikonalVerification
 python shell_eikonal_mms.py --check $H/manufacturedShellEikonalReference.H
 ```
 
