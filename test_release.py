@@ -21,7 +21,8 @@ GENERATORS = ["fda_monodomain_mms.py", "rotated_monodomain_mms.py", "shell_monod
               "slab_leadfield_mms.py",
               "shell_mms.py", "bath_shell_bidomain_mms.py", "template_mms.py"]
 DOCUMENTS = ["docs/monodomain/monodomain_mms.qmd", "docs/eikonal/eikonal_mms.qmd",
-             "docs/bidomain/bidomain_mms.qmd", "docs/leadField/leadField_mms.qmd"]
+             "docs/bidomain/bidomain_mms.qmd", "docs/bathBidomain/bathBidomain_mms.qmd",
+             "docs/leadField/leadField_mms.qmd"]
 
 # Code spellings that must not reach the printed formulas (the documents write
 # V_m, psi, sigma, C_m and D, r for the template duration and rise).
@@ -120,6 +121,7 @@ ANALYTIC_FIGURES = {
     "eikonal": ["cartesian_eikonal.png", "eikonal_ecg.png", "shell_eikonal.png",
                 "shell_eikonal_c0.png", "radial_eikonal.png"],
     "bidomain": ["fda_bidomain_cube.png", "shell_bidomain.png", "shell_bidomain_sources.png"],
+    "bathBidomain": ["fda_bath_slab.png", "bath_shell.png"],
     "leadField": ["slab_geometry.png", "slab_potential.png", "shell_regions.png",
                   "shell_fields.png"],
 }
@@ -138,7 +140,8 @@ def test_figures_build_without_mesh_cases(mode, tmp_path):
     for name in ANALYTIC_FIGURES[mode]:
         path = tmp_path / name
         assert path.exists() and path.stat().st_size > 5000, name
-    assert "--mesh-case" in result.stdout
+    if mode != "bathBidomain":      # the bath document has no mesh figures
+        assert "--mesh-case" in result.stdout
 
 
 def test_mesh_case_without_polymesh_fails_loudly(tmp_path):

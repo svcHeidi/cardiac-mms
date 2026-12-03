@@ -1,0 +1,614 @@
+# The problem {#sec-problem}
+
+This document describes how each manufactured solution of the bidomain
+equations with a conductive bath used by cardiacFoam is built. In the method of
+manufactured solutions [@roache2002code] the exact potentials are chosen first
+and the sources that make them satisfy the equations are derived from them. The
+document gives the exact potentials, the sources, the interface conditions
+between the heart and the bath, the gauge of the extracellular potential and
+the checks that each construction passes. It states the problems only; it
+contains no solver output. Every displayed field, tensor, source and
+coefficient below is printed by the sympy generator of its problem,
+`fda_bath_bidomain_mms.py` or `bath_shell_bidomain_mms.py`. The first also
+writes a NumPy reference module and the formulas of a C++ reference header of
+cardiacFoam; the second writes the C++ reference header whole. A reader with
+this document and the generator folder can rebuild each problem in another
+code.
+
+## Domain and governing equations
+
+The extracellular conductor is the myocardium $\Omega_H\subset\mathbb R^d$,
+$d\in\{1,2,3\}$, together with a bath $\Omega_B$ (the blood pool and the volume
+conductor around the heart), solved as one conductor at every step
+(`torsoCoupling bath`). The heart--bath interface $\Gamma=\partial\Omega_H$ has
+the unit normal $\mathbf n$ out of the heart, and $\Gamma_{\mathrm{out}}$ is the
+outer boundary of the bath. In the myocardium the bidomain equations for the
+intracellular and extracellular potentials $\phi_i$, $\phi_e$ and the
+transmembrane potential $V_m=\phi_i-\phi_e$ hold, and in the bath the
+extracellular potential has its own equation:
+
+$$
+\left\{
+\begin{aligned}
+\chi C_m \frac{\partial V_m}{\partial t}
+&=\nabla\cdot\left(\boldsymbol\sigma_i\nabla\phi_i\right)
+-\chi C_m I_{\mathrm{ion}}+I_{\mathrm{app}}
+&&\text{in }\Omega_H,\\
+0&=\nabla\cdot\left(\boldsymbol\sigma_i\nabla\phi_i\right)
++\nabla\cdot\left(\boldsymbol\sigma_e\nabla\phi_e\right)-s_e
+&&\text{in }\Omega_H,\\
+0&=\nabla\cdot\left(\sigma_b\nabla\phi_e\right)-s_b
+&&\text{in }\Omega_B,
+\end{aligned}
+\right.
+$$
+
+with the ionic closure $I_{\mathrm{ion}}=I(V_m,\mathbf w)$,
+$\mathrm d\mathbf w/\mathrm dt=\mathbf F(V_m,\mathbf w)$, a scalar bath
+conductivity $\sigma_b$ and the manufactured sources $s_e$ and $s_b$ ($s_b=0$
+in the FDA bath slab). On the interface the extracellular potential is
+continuous, the extracellular current is continuous through
+$\boldsymbol\sigma_e$ on the heart side, and the intracellular space is sealed:
+
+$$
+[\phi_e]_\Gamma=0,\qquad
+\mathbf n\cdot\boldsymbol\sigma_e\nabla\phi_e=\sigma_b\,\mathbf n\cdot\nabla\phi_e,\qquad
+\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_i=0
+\qquad\text{on }\Gamma .
+$$
+
+Since $\phi_e$ has no zero normal flux at the heart walls,
+$\mathbf n\cdot\boldsymbol\sigma_i\nabla V_m=-\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_e$
+is non-zero there: the walls carry the intracellular current of a virtual
+electrode. The outer boundary $\Gamma_{\mathrm{out}}$ carries constant data: a
+ground, a prescribed current density, or no current. cardiacFoam
+(`bidomainSolver` with `torsoCoupling bath`) solves the system in the unknowns
+$V_m$ in $\Omega_H$ and $\phi_e$ in $\Omega_H\cup\Omega_B$:
+
+$$
+\begin{aligned}
+\chi C_m \frac{\partial V_m}{\partial t}
+&=\nabla\cdot\left(\boldsymbol\sigma_i\nabla V_m\right)
++\nabla\cdot\left(\boldsymbol\sigma_i\nabla\phi_e\right)
+-\chi C_m I_{\mathrm{ion}}+I_{\mathrm{app}}
+&&\text{in }\Omega_H,\\
+\nabla\cdot\left((\boldsymbol\sigma_i+\boldsymbol\sigma_e)\nabla\phi_e\right)
+&=-\nabla\cdot\left(\boldsymbol\sigma_i\nabla V_m\right)+s_e
+&&\text{in }\Omega_H,\\
+\nabla\cdot\left(\sigma_b\nabla\phi_e\right)&=s_b
+&&\text{in }\Omega_B .
+\end{aligned}
+$$
+
+A ground on part of $\Gamma_{\mathrm{out}}$ fixes $\phi_e$. Without a ground
+the second and third equations form a pure Neumann problem: $\phi_e$ is fixed
+up to a constant, and a solution exists only if the sources and the current
+through $\Gamma_{\mathrm{out}}$ balance (@sec-gauge). Every problem below prescribes the exact fields at $t=0$ as
+initial data. The units are those of the monodomain document: SI units for the
+continuum equations, and fields written in case units on the normalised
+coordinates $x/(1\,\mathrm m)$ and $t/(1\,\mathrm s)$.
+
+## Manufactured ionic closure {#sec-ionic}
+
+The problems use the manufactured ionic model of
+@pathmanathan2013verification, with state $(V_m,u_1,u_2,u_3)$. The solver
+supplies $V_m$; the model advances the auxiliary states with $V_m$ held fixed,
+at the rates
+
+{{< include ../../latex/fda_rate_u1.tex >}}
+
+{{< include ../../latex/fda_rate_u2.tex >}}
+
+and $\dot u_3=0$. The model returns
+
+{{< include ../../latex/fda_Jion.tex >}}
+
+and the solver divides it by $C_m$,
+
+{{< include ../../latex/fda_Iion.tex >}}
+
+The FDA bath slab uses the ionic model `bathBidomainFDAManufactured` (@sec-bath-slab);
+the bath shell uses `monodomainFDAManufactured` with the rounded
+$\beta=\beta_3=-8.6$ of the monodomain document. With $u_3=0$ and auxiliary
+states that make $(u_1-V_m)u_2^2=1/(1+t)$, the ionic term of the $V_m$ equation
+is
+
+$$
+-\chi C_m I_{\mathrm{ion}}=\chi C_m\,\frac{V_m}{2(1+t)}-\beta V_m ,
+$$
+
+which cancels the time derivative of $V_m=\sqrt{1+t}\,F$ and leaves
+$-\beta V_m$. In the FDA bath slab $u_3\neq0$ and $V_m-u_3$ takes the place
+of $V_m$ in both terms.
+
+## Gauge of the extracellular potential {#sec-gauge}
+
+A ground on the outer boundary fixes $\phi_e$: the FDA bath slab with
+`groundElectrode` and the grounded bath shell have no gauge. When the outer
+boundary carries no potential, in the `electrodePair` variant of the slab and
+in the insulated bath shell, the exact potentials are defined up to a common
+constant $c$. Such a problem fixes $c$ by the value $\phi_{e,\mathrm{ref}}$
+(`phiEReferenceValue`) of the exact $\phi_e$ at the point
+$\mathbf x_{\mathrm{ref}}$ (`phiERefPoint`); the solver sets the same value in
+the cell that contains $\mathbf x_{\mathrm{ref}}$. The verifiers report two
+kinds of $\phi_e$ error. The rows `phiE` and `phiI` compare with the exact
+field of this constant; their error contains the difference between the point
+value and the value of the reference cell. The gauge rows, for example
+`phiE_gauge`, compare with the exact field shifted by the volume mean of the
+$\phi_e$ error,
+
+$$
+\bar e=\frac{\sum_c V_c\left(\phi_{e,c}-\phi_e(\mathbf x_c)\right)}{\sum_c V_c},
+\qquad
+\phi_e^{\mathrm{gauge}}=\phi_e+\bar e,\quad
+\phi_i^{\mathrm{gauge}}=\phi_i+\bar e ,
+$$
+
+with $V_c$ and $\mathbf x_c$ the volume and centre of cell $c$; the gauge rows
+do not depend on $\mathbf x_{\mathrm{ref}}$. Every error norm is volume
+weighted: $L_1=\sum_cV_c|e_c|/\sum_cV_c$,
+$L_2=(\sum_cV_ce_c^2/\sum_cV_c)^{1/2}$, $L_\infty=\max_c|e_c|$.
+
+## Nomenclature
+
+{{< include ../_common/nomenclature.qmd >}}
+
+{{< include ../_common/nomenclature_bathBidomain.qmd >}}
+
+## Reading and regenerating {#sec-regenerate}
+
+The generators live in the top directory of the repository that holds this
+document. Each problem has one sympy generator `<case>_mms.py`
+that writes
+
+- `reference/<case>.py`, a NumPy-only module with the exact fields and
+  sources (`fda_bath_bidomain_mms.py`; the bath shell writes none);
+- `latex/<prefix>_*.tex`, the fragments printed in this document
+  (`fda_bath_*` and `shell_bath_*`, with the building blocks of the sealed
+  shell taken from `shell_*`, `shell_bidomain_*` and `shell_transmission_*`).
+
+Set up the environment once and run a generator from that folder:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python fda_bath_bidomain_mms.py --emit
+.venv/bin/python fda_bath_bidomain_mms.py --self-check
+```
+
+`--emit` runs the self-checks first and writes nothing if one fails;
+`--self-check` runs them alone. The self-checks of
+`bath_shell_bidomain_mms.py` take about twenty minutes. Both generators also
+take `--check PATH` and `--write PATH`, which compare or rewrite their C++
+headers and are needed only by cardiacFoam developers. The document is built
+with
+
+```bash
+quarto render docs/bathBidomain/bathBidomain_mms.qmd --to pdf
+```
+
+and its figures with `python docs/bathBidomain/figures.py`, which takes
+`--draft` and `--outdir DIR` as the other figure scripts do.
+
+{{< include ../_common/creating.qmd >}}
+
+# FDA bath slab {#sec-bath-slab}
+
+## Description and limitations
+
+The bidomain problem with a bath of @pathmanathan2013verification, part of the
+FDA regulatory science tool for cardiac electrophysiology [@fda2023eprst]: a
+myocardium slab $0\le x\le1$ between two bath slabs, $-1\le x<0$ and
+$1<x\le2$, on the box $[-1,2]\times[0,1]^2$ in three dimensions, with
+$y,z\in[0,0.1]$ in one dimension and $z\in[0,0.05]$ in two. Heart and bath form
+one extracellular conductor, solved together at every step
+(`torsoCoupling bath`). In the bath $\nabla\cdot(\sigma_b\nabla\phi_e)=0$ with
+a scalar conductivity $\sigma_b$ that is the same in both slabs. On $x=0$ and
+$x=1$ the extracellular potential is continuous, the extracellular current is
+continuous through $\boldsymbol\sigma_e$ on the heart side,
+$\mathbf n\cdot\boldsymbol\sigma_e\nabla\phi_e=\sigma_b\,\mathbf n\cdot\nabla\phi_e$,
+and the intracellular space is sealed,
+$\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_i=0$. The face $x=-1$ is grounded,
+$\phi_e=0$, a current density $\alpha$ enters through $x=2$,
+$\sigma_b\,\partial\phi_e/\partial x=\alpha$, and the lateral faces carry no
+current. Since $\phi_e$ does not have zero normal flux at the heart walls,
+$\mathbf n\cdot\boldsymbol\sigma_i\nabla V_m=-\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_e$
+is non-zero there: the walls carry the intracellular current of a virtual
+electrode.
+
+The case exercises the global heart and bath $\phi_e$ equation, the continuity
+of the trace and of the extracellular current across two plane interfaces, the
+intracellular sealing with a non-zero wall current, the ground and
+surface-current conditions of the bath, the ionic coupling, the time
+integration and the predictor--corrector coupling of the bath
+(`bathPredictorCorrector`), on hexahedra in one, two and three dimensions and
+on Delaunay tetrahedra in three.
+
+$V_m$ and $\phi_e$ depend on $x$ and $t$ only, so the potentials are the same
+in every dimension and only the auxiliary states carry $y$ and $z$, through
+$G_d$. The interfaces are plane and normal to $x$, the two tensors are
+diagonal with the face normals as eigenvectors, and the bath conductivity is
+uniform. The case therefore does not exercise curved or oblique interfaces,
+rotated heart tensors, a bath conductivity that varies in space, or a
+$\phi_e$ source in the heart; the bath shell (@sec-bath-shell) does.
+
+As in the FDA bidomain cube, the residual of the heart equations is not zero. The
+tutorial dictionary gives $\boldsymbol\sigma_e$ to nine decimals, so
+$\sigma_{i,xx}\pi^2=1.1$ and $\sigma_{i,xx}/(\sigma_{i,xx}+\sigma_{e,xx})=\kappa$
+hold to rounding. On the exact fields the residuals of the $V_m$ and $\phi_e$
+equations (left minus right side) are $\rho_pSF$ and $\rho_eSF$, with $S$ and
+$F$ defined below and, for $d=1,2,3$,
+
+{{< include ../../latex/fda_bath_residual_relative.tex >}}
+
+## Problem instance
+
+The box of the description, the heart $0\le x\le1$ between the two bath
+slabs. The diagonal conductivities of the heart are those of the FDA bidomain
+cube (`fda_bidomain_mms.py`),
+
+{{< include ../../latex/fda_bidomain_Gi.tex >}}
+
+{{< include ../../latex/fda_bidomain_Ge.tex >}}
+
+the bath conductivity is $\sigma_b=\sigma_{e,xx}/2$, and the constants are
+
+{{< include ../../latex/fda_bath_params.tex >}}
+
+with $\kappa=1/\sqrt2$, the value of the tutorial, and $\beta$ the constant of
+the ionic model. In cardiacFoam:
+
+- tutorial `manufacturedSolutions/bathBidomain/slab`, options `-dim 1|2|3`
+  (`-mesh hex`, the default) and `-mesh tet` (three dimensions),
+  `-variant groundElectrode|electrodePair`, `-predictorCorrector yes|no` and
+  `-interface distanceWeightedHarmonic|conormalHarmonic`;
+- myocardium solver `bidomainSolver` (`sealedHeartBoundary false`,
+  `bathHeartPhiETrace zeroGradient`, `conductivitySource uniform`), the bath as
+  cellZone `bath` of the `torso` block with `torsoCoupling bath`, the ground
+  patch `xMin` and the surface-current patch `xMax` carrying $\alpha$, and the
+  bath conductivity written by `setTorsoOrganConductivityField`;
+- ionic model `bathBidomainFDAManufactured`;
+- verifier `manufacturedFDABathBidomainVerifier`.
+
+`groundElectrode` is the variant constructed below. `electrodePair` applies the
+currents $-\alpha$ on $x=-1$ and $\alpha$ on $x=2$; $\phi_e$ is then defined
+up to a constant, pinned at `phiERefPoint`, and the verifier compares $\phi_e$
+and $\phi_i$ with their volume means removed.
+
+## Construction
+
+With $S=\sqrt{1+t}$ and $F=\cos(\pi x)$, the heart potentials are those of the
+FDA bidomain cube in one dimension plus the current that crosses the heart. $F$ is an
+eigenfunction, $\sigma_{i,xx}F''=-k_1F$ with $k_1=\sigma_{i,xx}\pi^2$.
+
+*Heart.* With $\phi_e=-\kappa SF+\alpha x/\sigma_{e,xx}+C$ and
+$\kappa(\boldsymbol\sigma_i+\boldsymbol\sigma_e)=\boldsymbol\sigma_i$, the linear terms of
+$V_m$ and $\phi_e$ have no second derivative and
+
+$$
+\sigma_{i,xx}\,\partial_{xx}V_m+(\sigma_{i,xx}+\sigma_{e,xx})\,\partial_{xx}\phi_e
+=\left(\kappa(\sigma_{i,xx}+\sigma_{e,xx})-\sigma_{i,xx}\right)\pi^2SF=0 ,
+$$
+
+so the elliptic equation holds with no source. The $x$-derivative of
+$\phi_i=V_m+\phi_e$ is $-(1-\kappa)S\pi\sin(\pi x)$, which vanishes on $x=0$
+and $x=1$: the term $-\alpha x/\sigma_{e,xx}$ of $V_m$ cancels the
+extracellular current in $\phi_i$, which seals the intracellular space. In the
+$V_m$ equation $\nabla\cdot(\boldsymbol\sigma_i\nabla\phi_i)=-(1-\kappa)k_1SF$, and
+$u_3=-\alpha x/\sigma_{e,xx}$ is the part of $V_m$ that does not depend on
+time, $V_m-u_3=SF$. The ionic model (@sec-ionic) then cancels the time
+derivative of $V_m$ and leaves $-\beta SF$, so the equation holds with no
+applied current for
+
+{{< include ../../latex/fda_bath_beta.tex >}}
+
+which is $-(1-\kappa)k_1$ because $k_1=1.1$.
+
+*Bath.* In the bath $\phi_e$ is linear with $\partial_x\phi_e=\alpha/\sigma_b$,
+so the current density is $\alpha$ in every slab; in the heart
+$\sigma_{e,xx}\partial_x\phi_e=\alpha$ on $x=0$ and $x=1$, where $F'=0$. The
+three branches below are continuous at $x=0$ and $x=1$, and the constant
+
+{{< include ../../latex/fda_bath_C.tex >}}
+
+makes $\phi_e=0$ on $x=-1$ at every time.
+
+## Exact solution
+
+In the heart, $0\le x\le1$,
+
+{{< include ../../latex/fda_bath_Vm.tex >}}
+
+and $\phi_e$ in the three slabs, $x\le0$, $0<x\le1$ and $x>1$, is
+
+{{< include ../../latex/fda_bath_phiE.tex >}}
+
+with $\phi_i=V_m+\phi_e$ and the auxiliary states
+
+{{< include ../../latex/fda_G_d3.tex >}}
+
+{{< include ../../latex/fda_bath_u1.tex >}}
+
+{{< include ../../latex/fda_bath_u2.tex >}}
+
+{{< include ../../latex/fda_bath_u3.tex >}}
+
+($G_1=x+1$, $G_2=xy^2+1$.) The potentials do not depend on $d$. The full
+expressions are `fields(d)` of `fda_bath_bidomain_mms.py` and `Vm_d<d>`,
+`phiE_d<d>` (all three slabs), `phiI_d<d>`, `u1_d<d>`, `u2_d<d>`, `u3_d<d>`,
+`Iion_d<d>` (the current $J_{\mathrm{ion}}$) of `reference/fda_bath_bidomain.py`,
+with arguments $(x,y,z,t,\kappa,\alpha,\sigma_{e,xx})$ and $\sigma_b=\sigma_{e,xx}/2$;
+its `PARAMS` holds `K`, `ALPHA`, `SE`, `SIGMA_B`, `CM`, `CHI` and `BETA`.
+
+## Self-checks {#sec-bath-slab-checks}
+
+`fda_bath_bidomain_mms.py --self-check` asserts:
+
+- for $d=1,2,3$, $\partial_tu_1$ and $\partial_tu_2$ equal the ionic rates on
+  the exact fields;
+- for $d=1,2,3$, the residuals of both heart equations are constant multiples
+  $\rho_pSF$, $\rho_eSF$ of $SF$ with $|\rho|/(\sigma_{i,xx}\pi^2)\le10^{-8}$
+  (the values are printed above);
+- $\phi_e$ is linear in the bath, continuous at $x=0$ and $x=1$, with
+  $\sigma_{e,xx}\partial_x\phi_e$ in the heart equal to $\sigma_b\partial_x\phi_e$
+  in the bath there, and $\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_i$ vanishes on
+  both walls;
+- $\phi_e(-1)=0$ and $\sigma_b\partial_x\phi_e=\alpha$ on $x=2$;
+- $\sigma_b$ of the tutorial is $\sigma_{e,xx}/2$;
+- with $\alpha=0$, $\phi_e$ is the insulated-slab potential of
+  `slab_leadfield_mms.py`;
+- the printed constants round-trip.
+
+`pytest test_fda_bath_bidomain_mms.py` also compares the conductivities,
+$\kappa$, $\alpha$, $\chi$, $C_m$, $\sigma_b$ and the $\beta$ scale of the tutorial
+dictionaries and of the ionic model `bathBidomainFDAManufactured` with those of
+the generator.
+
+## Figures
+
+![FDA bath slab at $t=0$, tutorial parameters. (a) The heart between two bath slabs: $\phi_e=0$ on $x=-1$ and the current $\alpha$ enters through $x=2$. (b) $V_m$ and $\phi_i$ in the heart and $\phi_e$ in the three slabs; $\phi_e$ is continuous at the walls (dotted) and linear in the bath with slope $\alpha/\sigma_b$. (c) The extracellular current density $\sigma_e\partial_x\phi_e$ (bath: $\sigma_b\partial_x\phi_e$), equal to $\alpha$ in the bath and on both walls, and the intracellular current density $\sigma_{i,xx}\partial_x\phi_i$, which vanishes on both walls.](figures/fda_bath_slab.png){#fig-bath-slab width=100%}
+
+## Regeneration
+
+```bash
+python fda_bath_bidomain_mms.py --emit
+python fda_bath_bidomain_mms.py --self-check
+H=$CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification
+python fda_bath_bidomain_mms.py --check $H/manufacturedFDABathBidomainReference.H
+```
+
+`--emit` writes `reference/fda_bath_bidomain.py` and `latex/fda_bath_*.tex`.
+The spatial factor, the auxiliary states and the ionic closure are those of
+`fda_monodomain_mms.py`, imported. The formulas of
+`manufacturedFDABathBidomainReference.H` ($\sigma_b$, $C$, $F$, $V_m$, the
+auxiliary states, the three branches of $\phi_e$, $\phi_i$ and the gradients at
+a point) are generated regions, rewritten by `--write` and compared by
+`--check`; the parity harness of cardiacFoam compares the compiled header with
+`reference/fda_bath_bidomain.py` to $10^{-12}$. The constants of the ionic model
+`bathBidomainFDAManufactured_2014.H` are hand-written.
+
+# Bath shell {#sec-bath-shell}
+
+## Description and limitations
+
+The heart shell $r_1<|\mathbf x|<r_2$ of the sealed-shell problems of the
+monodomain and bidomain documents, placed between a bath ball, the blood pool $|\mathbf x|<r_1$, and an outer bath $r_2<|\mathbf x|<r_3$.
+Heart and bath are one extracellular conductor, solved together at every step
+(`torsoCoupling bath`). On both spheres the extracellular potential is
+continuous, the extracellular current is continuous through
+$\boldsymbol\sigma_e$ on the heart side,
+$\mathbf n\cdot\boldsymbol\sigma_e\nabla\phi_e=\sigma_b\,\mathbf n\cdot\nabla\phi_e$,
+and the intracellular space is sealed,
+$\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_i=0$. Since $\phi_e$ does not have
+zero normal flux, $\mathbf n\cdot\boldsymbol\sigma_i\nabla V_m
+=-\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_e$ is non-zero: the wall carries
+the intracellular current of a virtual electrode. The case exercises the
+heart--bath interface on a convex and a concave curved sphere oblique to both
+tensors, the kink of $\phi_e$ across it, a scalar bath conductivity that
+differs between the two bath zones and varies within each, and an outer
+sphere that is insulated (pure Neumann, with a reference point in the outer
+bath) or grounded. An optional common mode adds the same function of time to
+$\phi_i$ and $\phi_e$, which changes $\phi_e$ but not $V_m$.
+
+The outer sphere carries constant data only. The problem has no electrode
+inside the domain, no applied current and no stimulus, and, as in the sealed
+shell, the two tensors share their principal axes.
+
+## Problem instance
+
+The parameters of the default set are
+
+{{< include ../../latex/shell_bath_params.tex >}}
+
+The tensors, the transmural coordinate, the base fields and the ionic closure
+are those of the sealed shell, restated at the start of the construction; $\bar\sigma_{\mathrm{in}}$,
+$\bar\sigma_{\mathrm{out}}$ and $\varepsilon$ set the bath conductivity of the
+pool and of the outer bath, $c_0$ is the ground value of the grounded variant
+and $A_T$, $\nu$ the amplitude and frequency of the common mode. The
+alternate set turns the common mode on ($A_T=0.3$, $\nu=20$), changes the
+base-field coefficients, rotates the fibre by $70^\circ$ instead of $90^\circ$
+and grounds at $c_0=-0.05$. The reference point of the insulated variant is
+$(1.2,0.3,-0.2)$, in the outer bath. In cardiacFoam:
+
+- tutorial `manufacturedSolutions/bathBidomain/sphericalShell`, options
+  `-mesh hex|tet`, `-N`, `-outer insulated|grounded` and
+  `-parameterSet default|alternate`;
+- myocardium solver `bidomainSolver` (`sealedHeartBoundary true`), bath zones
+  `bloodPool` and `bath` of the `torso` block, bath conductivity written by
+  `setManufacturedFields`;
+- verifier `manufacturedShellBathBidomainVerifier`;
+- `leadFieldECG/sphericalShell -solution bathShell` applies the lead field of
+  the same conductor to the exact $V_m$ of this problem, with the outer sphere
+  insulated.
+
+## Construction
+
+*Building blocks of the sealed shell.* The geometry, the fixed frame and the
+two tensors are those of the sealed monodomain and bidomain shells, with $r_1$,
+$r_2$ the radii of the heart. The transmural coordinate $\lambda$, the fibre
+angle $\theta$, the function $\omega$, which vanishes on both spheres, the
+fixed frame $(\mathbf e_a,\mathbf e_b,\mathbf n_s)$, the fibre $\mathbf f$ and
+the sheet $\mathbf s$ are
+
+{{< include ../../latex/shell_lambda.tex >}}
+
+{{< include ../../latex/shell_theta.tex >}}
+
+{{< include ../../latex/shell_omega.tex >}}
+
+{{< include ../../latex/shell_frame.tex >}}
+
+{{< include ../../latex/shell_fibre.tex >}}
+
+{{< include ../../latex/shell_sheet.tex >}}
+
+and both tensors are built on this frame with their own eigenvalues:
+
+{{< include ../../latex/shell_bidomain_Gi.tex >}}
+
+{{< include ../../latex/shell_bidomain_Ge.tex >}}
+
+$\boldsymbol\sigma_i$ and $\boldsymbol\sigma_e$ share one frame and one fibre
+angle. A fixed frame is used because a fibre field tangent to a sphere
+vanishes somewhere on it. The bath conductivity is a scalar field with one
+formula in the blood pool and one in the outer bath; $\sigma_{b,1}$ is the
+formula for $|\mathbf x|<r_1$ and $\sigma_{b,2}$ the formula for
+$|\mathbf x|>r_2$:
+
+{{< include ../../latex/shell_transmission_sigmahat.tex >}}
+
+{{< include ../../latex/shell_transmission_sigmaB.tex >}}
+
+With
+
+{{< include ../../latex/shell_transmission_S.tex >}}
+
+the base fields are
+
+{{< include ../../latex/shell_transmission_fhat.tex >}}
+
+{{< include ../../latex/shell_transmission_hhat.tex >}}
+
+{{< include ../../latex/shell_transmission_f.tex >}}
+
+{{< include ../../latex/shell_transmission_h.tex >}}
+
+$\hat f$ and $\hat h$ are the extracellular and intracellular base fields of
+the sealed bidomain shell; $f$ builds the extracellular potential and $h$ the
+intracellular one. On sphere $j$ ($j=1$: $|\mathbf x|=r_1$, $j=2$:
+$|\mathbf x|=r_2$) the unit normal out of the heart is $\mathbf n_j$ and
+$\nabla\omega=d_j\mathbf n_j$:
+
+{{< include ../../latex/shell_n1.tex >}}
+
+{{< include ../../latex/shell_n2.tex >}}
+
+{{< include ../../latex/shell_d1.tex >}}
+
+{{< include ../../latex/shell_d2.tex >}}
+
+The common mode is built on the time function and the second base field
+
+{{< include ../../latex/shell_transmission_T.tex >}}
+
+{{< include ../../latex/shell_transmission_f2.tex >}}
+
+*Base fields and corrections.* On sphere $j$, with $\mathbf n_j$ the unit normal
+out of the heart and $\sigma_{b,j}$ the bath conductivity on its bath side,
+the corrections are
+
+{{< include ../../latex/shell_bath_gj.tex >}}
+
+{{< include ../../latex/shell_bath_mj.tex >}}
+
+{{< include ../../latex/shell_bath_qj.tex >}}
+
+{{< include ../../latex/shell_bath_rj.tex >}}
+
+each blended through the wall as $(1-\lambda)X_1+\lambda X_2$. $g_j$ makes the
+extracellular current continuous, $m_j$ and $q_j$ seal the intracellular
+space, and $r_j$ closes the common mode in the bath. The normals
+$\mathbf n_1=-\mathbf x/r_1$ and $\mathbf n_2=\mathbf x/r_2$ are polynomial,
+so every correction is smooth at the origin.
+
+## Exact solution
+
+*Potentials.* With $T=A_T\sin(\nu t)$ and
+
+{{< include ../../latex/shell_bath_p.tex >}}
+
+the heart potentials are
+
+{{< include ../../latex/shell_bath_phiI.tex >}}
+
+{{< include ../../latex/shell_bath_phiE.tex >}}
+
+and $V_m=\phi_i-\phi_e$, which does not contain $T$. In the bath zones,
+before the outer closure,
+
+{{< include ../../latex/shell_bath_Phi.tex >}}
+
+where $\beta_j$ vanishes on sphere $j$ with $\mathbf n_j\cdot\nabla\beta_j=1$
+there. $\phi_e$ is then continuous on both spheres and its normal derivative
+jumps by the conductivity ratio.
+
+*Outer closure.* The outer sphere is closed with constant data. Insulated:
+$\phi_e=\Phi+\eta_3c_3$ with $c_3=-\hat{\mathbf x}\cdot\nabla\Phi$, so that
+$\partial\phi_e/\partial r=0$ on $r_3$,
+
+{{< include ../../latex/shell_bath_eta3.tex >}}
+
+Grounded: $\phi_e=\Phi+\tilde\eta_3(c_0-\Phi)$, so that $\phi_e=c_0$ on $r_3$,
+
+{{< include ../../latex/shell_bath_eta3g.tex >}}
+
+Both closures leave the value and the normal derivative of $\phi_e$ on $r_2$
+unchanged. The sources of the $V_m$ and $\phi_e$ equations and the
+interface flux are not printed; they are expressions of
+`bath_shell_bidomain_mms.py` and of the cardiacFoam header
+`manufacturedShellBathBidomainReference.H`, which the generator writes whole.
+
+## Self-checks {#sec-bath-shell-checks}
+
+`bath_shell_bidomain_mms.py --self-check` asserts, for both outer closures
+and both parameter sets:
+
+- the heart-only limit: with $\sigma_b=0$ and $T=0$, $\phi_e$ and $\phi_i$
+  equal those of the heart-only sealed shell of `shell_bidomain_mms.py` to
+  $10^{-13}$;
+- the interface conditions (continuity of $\phi_e$, continuity of the
+  extracellular current, intracellular sealing, the interface flux) on both
+  spheres to $10^{-12}$ at 24 directions and three times;
+- the outer closure on $r_3$, and that it leaves $r_2$ unchanged, to
+  $10^{-12}$;
+- the sources and gradients against central differences to $10^{-6}$ at 40
+  points and at the origin, and the zone formulas extended across each sphere
+  by half of a band of 0.05;
+- bounded and finite values, and denominators above $10^{-3}$, over the
+  shells widened by 0.05;
+- richness on each sphere (RMS ratios): the tangential gradient of $\phi_e$,
+  the obliqueness of $\boldsymbol\sigma_e\mathbf n$ and the tangential gradient
+  of $V_m$ above $10^{-2}$, the kink of $\phi_e$ and the virtual-electrode
+  current above 0.1;
+- compatibility: with the insulated sphere the $\phi_e$ source integrates to
+  zero over the three zones to $10^{-12}$ of the integral of its absolute
+  value; with the grounded sphere it does not;
+- the common mode leaves $V_m$ unchanged to $10^{-14}$;
+- the ionic closure to $10^{-13}$;
+- the reference point lies in the outer bath.
+
+## Figures
+
+![Bath shell, default parameter set, insulated outer sphere, $t=0$. (a) $\phi_e$ in the plane $z=0$ across the blood pool, the heart shell and the outer bath; the dashed circles are the spheres $r_1$ and $r_2$. (b) $V_m$ in the heart shell on the same plane. (c) On the great circle of each sphere in that plane, the intracellular conormal flux $\mathbf n\cdot\boldsymbol\sigma_i\nabla V_m$ with $\mathbf n$ the normal out of the heart, which is the virtual-electrode current, and $\mathbf n\cdot\boldsymbol\sigma_i\nabla\phi_i$, which vanishes on both spheres.](figures/bath_shell.png){#fig-bath-shell width=100%}
+
+## Regeneration
+
+```bash
+python bath_shell_bidomain_mms.py --emit
+python bath_shell_bidomain_mms.py --self-check
+H=$CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification
+python bath_shell_bidomain_mms.py --check $H/manufacturedShellBathBidomainReference.H
+```
+
+`--emit` writes `latex/shell_bath_*.tex`. `--write` writes the whole
+cardiacFoam header, including a table of self-test samples that the verifier
+compares with its compiled functions at start-up.

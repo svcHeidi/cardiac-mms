@@ -2,7 +2,7 @@
 
 One sympy generator per manufactured solution of the monodomain, bidomain,
 bath-bidomain, eikonal-diffusion and lead-field ECG problems against which
-cardiacFoam verifies its solvers, the four documents that describe how each one
+cardiacFoam verifies its solvers, the five documents that describe how each one
 is built, and the NumPy reference modules other codes can import. Each
 generator checks its construction before it writes anything and emits:
 
@@ -14,8 +14,8 @@ generator checks its construction before it writes anything and emits:
   a cardiacFoam checkout (see "cardiacFoam outputs").
 
 The documents are `docs/monodomain/monodomain_mms.pdf`,
-`docs/eikonal/eikonal_mms.pdf`, `docs/bidomain/bidomain_mms.pdf` and
-`docs/leadField/leadField_mms.pdf`. They state the problems only; they contain
+`docs/eikonal/eikonal_mms.pdf`, `docs/bidomain/bidomain_mms.pdf`,
+`docs/bathBidomain/bathBidomain_mms.pdf` and `docs/leadField/leadField_mms.pdf`. They state the problems only; they contain
 no solver output.
 
 ## Files
@@ -44,7 +44,7 @@ no solver output.
 | `reference/` | emitted NumPy modules, one per case (`coupled_1d3d.py` and `pvj_continuum.py` both come from `coupled_1d3d_mms.py`) |
 | `latex/` | emitted LaTeX fragments |
 | `docs/_common/` | document preamble, nomenclature, bibliography and figure style (`figstyle.py`) |
-| `docs/monodomain/`, `docs/eikonal/`, `docs/bidomain/`, `docs/leadField/` | Quarto entry file `<equation>_mms.qmd` (front matter), its includable text `_<equation>_body.qmd`, rendered PDF, figure script `figures.py` and `figures/` |
+| `docs/monodomain/`, `docs/eikonal/`, `docs/bidomain/`, `docs/bathBidomain/`, `docs/leadField/` | Quarto entry file `<equation>_mms.qmd` (front matter), its includable text `_<equation>_body.qmd`, rendered PDF, figure script `figures.py` and `figures/` |
 | `docs/bidomain/bidomain_reference.py`, `docs/leadField/leadfield_reference.py` | the exact fields the figures evaluate; with a cardiacFoam checkout, checks that the tutorial dictionaries match the generators and compares the exact fields with finished runs (`--run-check`); the lead-field module takes the slab and layered potentials from `reference/slab_leadfield.py` |
 | `test_*.py` | generator tests; `test_release.py` holds the release checks |
 | `requirements.txt` | Python dependencies |
@@ -97,6 +97,7 @@ git status --short reference latex     # empty: the emitted files are unchanged
 quarto render docs/monodomain/monodomain_mms.qmd --to pdf
 quarto render docs/eikonal/eikonal_mms.qmd --to pdf
 quarto render docs/bidomain/bidomain_mms.qmd --to pdf
+quarto render docs/bathBidomain/bathBidomain_mms.qmd --to pdf
 quarto render docs/leadField/leadField_mms.qmd --to pdf
 ```
 
@@ -211,6 +212,7 @@ time; the first-arrival rule between overlapping supports belongs to the solver.
 quarto render docs/monodomain/monodomain_mms.qmd --to pdf
 quarto render docs/eikonal/eikonal_mms.qmd --to pdf
 quarto render docs/bidomain/bidomain_mms.qmd --to pdf
+quarto render docs/bathBidomain/bathBidomain_mms.qmd --to pdf
 quarto render docs/leadField/leadField_mms.qmd --to pdf
 ```
 
@@ -220,6 +222,7 @@ The figures are committed; regenerate them with
 python docs/monodomain/figures.py
 python docs/eikonal/figures.py
 python docs/bidomain/figures.py
+python docs/bathBidomain/figures.py
 python docs/leadField/figures.py
 ```
 
@@ -263,7 +266,7 @@ python -m pytest -m slow test_release.py
 
 The slow test copies this repository without `.venv/` to a temporary
 directory, builds a fresh environment from `requirements.txt`, runs every
-generator with `--emit` and `--self-check` and renders the four documents.
+generator with `--emit` and `--self-check` and renders the five documents.
 
 ## Creating a new manufactured solution
 

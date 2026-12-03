@@ -31,7 +31,7 @@ Ge_xx/2; with alpha = 0 phi_e is the slab potential of slab_leadfield_mms.py;
 the printed constants round-trip.
 
 --emit writes reference/fda_bath_bidomain.py and latex/fda_bath_*.tex, the
-fragments that docs/bidomain/ prints.  --write PATH rewrites, and --check PATH
+fragments that docs/bathBidomain/ prints.  --write PATH rewrites, and --check PATH
 compares, the generated regions of manufacturedFDABathBidomainReference.H.
 
     python fda_bath_bidomain_mms.py --emit
@@ -226,7 +226,7 @@ def _sci(v):
 
 
 def latex_fragments():
-    """{path relative to this folder: LaTeX} of the fragments docs/bidomain/
+    """{path relative to this folder: LaTeX} of the fragments docs/bathBidomain/
     prints.  Every field is printed from the expression the checks use; the
     unit-free S is the symbol for sqrt(1 + t) and G_d stands for G_1, G_2, G_3
     (fda_monodomain_mms.py)."""

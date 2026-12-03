@@ -1,0 +1,46 @@
+| Symbol | Meaning | Unit | Code name |
+|:----|:--------|:----|:---------|
+| $\mathbf x=(x,y,z)$ | position, normalised by $1\,\mathrm m$ | m | `x`, `y`, `z` |
+| $d$, $\Omega_H$, $\Omega_B$ | spatial dimension; the myocardium; the bath (blood pool and outer bath) | --; --; -- | `dim`, `d` |
+| $\Gamma$, $\Gamma_{\mathrm{out}}$, $\mathbf n$ | heart--bath interface $\partial\Omega_H$; outer boundary of the bath; unit normal of $\Gamma$ out of the heart | --; --; -- | -- |
+| $t$ | time, normalised by $1\,\mathrm s$ | s | `t` |
+| $\phi_i$, $\phi_e$ | intracellular and extracellular potentials | V | `phiI`, `phiE` |
+| $V_m$ | transmembrane potential, $\phi_i-\phi_e$ | V | `Vm` |
+| $\boldsymbol\sigma_i$, $\boldsymbol\sigma_e$ | intracellular and extracellular conductivity tensors of the heart | S m$^{-1}$ | `conductivityIntracellular`, `conductivityExtracellular`; `Gi`, `Ge` (shell generator) |
+| $\sigma_b$ | scalar bath conductivity | S m$^{-1}$ | `SIGMA_B` (slab); `sigma0In`, `sigma0Out`, `sigmaEps` (shell) |
+| $\sigma_{i,mm}$, $\sigma_{e,mm}$ | diagonal entries of $\boldsymbol\sigma_i$, $\boldsymbol\sigma_e$ on axis $m$ (FDA bath slab) | S m$^{-1}$ | `SE` for $\sigma_{e,xx}$ |
+| $\kappa$ | $\sigma_{i,xx}/(\sigma_{i,xx}+\sigma_{e,xx})$ | -- | `K` |
+| $\chi$, $C_m$ | membrane surface-to-volume ratio; capacitance per unit area | m$^{-1}$; F m$^{-2}$ | `CHI`; `CM` |
+| $I_{\mathrm{ion}}$, $J_{\mathrm{ion}}$ | capacitance-normalised ionic current; current returned by the ionic model | V s$^{-1}$; A m$^{-2}$ (case units) | (solver side); `Iion` |
+| $I_{\mathrm{app}}$ | applied volumetric current of the $V_m$ equation | A m$^{-3}$ | `sourceField` |
+| $s_e$, $s_b$ | manufactured sources of the $\phi_e$ equation in the heart and in the bath | A m$^{-3}$ | `addManufacturedPhiESource` |
+| $u_1,u_2,u_3$ | auxiliary states of the manufactured ionic model | case units | `u1`, `u2`, `u3` |
+| $\beta$ | reaction coefficient of the manufactured ionic model | case units | `Beta`, `BETA` |
+| $F$, $G_d$ | spatial factor of the FDA field; spatial factors of its auxiliary states | case units | `F_d<d>`, `G_d<d>` |
+| $\alpha$ | current density entering the FDA bath slab through $x=2$ | A m$^{-2}$ (case units) | `ALPHA` |
+| $C$ | constant that makes $\phi_e=0$ on $x=-1$ (FDA bath slab) | V | -- |
+| $c$ | gauge constant of $\phi_e$ and $\phi_i$ | V | `shift` |
+| $\mathbf x_{\mathrm{ref}}$, $\phi_{e,\mathrm{ref}}$ | reference point and value of $\phi_e$ | m; V | `phiERefPoint`, `phiEReferenceValue` |
+| $\bar e$ | volume mean of the $\phi_e$ error | V | `phiE gauge offset` |
+| $\rho_p$, $\rho_e$ | residual coefficients of the $V_m$ and $\phi_e$ equations (FDA bath slab) | s$^{-1}$ (case units) | -- |
+| $r_1$, $r_2$, $r_3$ | inner and outer radius of the heart shell; outer radius of the bath | m | `r1`, `r2`, `r3` |
+| $c_0$ | ground value of $\phi_e$ on $r_3$ in the grounded variant | V | `c0` |
+| $\lambda$, $\omega$ | transmural coordinate; function vanishing on both spheres | -- | `lam`, `om` |
+| $\mathbf f,\mathbf s,\mathbf n_s$ | fibre, sheet and sheet-normal directions, common to $\boldsymbol\sigma_i$ and $\boldsymbol\sigma_e$ | -- | (shell generator) |
+| $\mathbf e_a,\mathbf e_b$ | fixed frame of the shell fibre rotation | -- | (shell generator) |
+| $\sigma_{i,f},\sigma_{i,s},\sigma_{i,n}$ | eigenvalues of $\boldsymbol\sigma_i$ along $\mathbf f$, $\mathbf s$, $\mathbf n_s$ | S m$^{-1}$ | `gil`, `git`, `gin` |
+| $\sigma_{e,f},\sigma_{e,s},\sigma_{e,n}$ | eigenvalues of $\boldsymbol\sigma_e$ along $\mathbf f$, $\mathbf s$, $\mathbf n_s$ | S m$^{-1}$ | `gel`, `get`, `gen` |
+| $\theta_0,\theta_1$; $\gamma_1,\gamma_2$ | fibre angle at the inner wall and its transmural increment; rotation angles of the fixed frame | deg | `theta0`, `theta1`; `gamma1`, `gamma2` |
+| $\hat s$; $\bar\sigma_{\mathrm{in}}$, $\bar\sigma_{\mathrm{out}}$; $\varepsilon$ | smooth factor of the bath conductivity; its mean in the blood pool and in the outer bath; its relative amplitude | --; S m$^{-1}$; -- | --; `sigma0In`, `sigma0Out`; `sigmaEps` |
+| $\sigma_{b,j}$ | bath conductivity on the bath side of sphere $j$ | S m$^{-1}$ | -- |
+| $S$ | time factor $\sqrt{1+t}$ | -- | -- |
+| $\hat f$, $\hat h$; $f$, $h$ | extracellular and intracellular base fields; the same times $S$ | case units | -- |
+| $k$ | wave number of the base fields | m$^{-1}$ | `k` |
+| $a_1,a_2,a_3$; $b_1,\dots,b_4$ | coefficients of $\hat h$; of $\hat f$ | case units | `hA[0..2]`; `fA[0..3]` |
+| $d_j$, $\mathbf n_j$ | $\partial_n\omega$ on sphere $j$; unit normal of sphere $j$ out of the heart | -- | (shell generator) |
+| $g_j$, $m_j$, $q_j$, $r_j$ | corrections on sphere $j$: extracellular current continuity; intracellular sealing of $h$ and of the common-mode field; closure of the common mode in the bath | -- | (shell generator) |
+| $T$, $A_T$, $\nu$ | common-mode time function; its amplitude and angular frequency | case units; case units; s$^{-1}$ | --; `cmAmplitude`; `cmOmega` |
+| $f_2$, $p$ | second base field; common-mode field $f_2+\omega q$ in the heart | case units | -- |
+| $\beta_j$ | function vanishing on sphere $j$ with $\mathbf n_j\cdot\nabla\beta_j=1$ there | m | -- |
+| $\Phi$ | bath potential before the outer closure | V | -- |
+| $\eta_3$, $\tilde\eta_3$ | blends that close the outer sphere, insulated and grounded | -- | -- |
