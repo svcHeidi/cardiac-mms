@@ -9,11 +9,11 @@ between the heart and the bath, the gauge of the extracellular potential and
 the checks that each construction passes. It states the problems only; it
 contains no solver output. Every displayed field, tensor, source and
 coefficient below is printed by the sympy generator of its problem,
-`fda_bath_bidomain_mms.py` or `bath_shell_bidomain_mms.py`. The first also
-writes a NumPy reference module and the formulas of a C++ reference header of
-cardiacFoam; the second writes the C++ reference header whole. A reader with
-this document and the generator folder can rebuild each problem in another
-code.
+`fda_bath_bidomain_mms.py` or `bath_shell_bidomain_mms.py`. Both also write a
+NumPy reference module and a C++ reference header of cardiacFoam: the first the
+formulas of the generated regions of its header, the second the whole header. A
+reader with this document and the generator folder can rebuild each problem in
+another code.
 
 ## Domain and governing equations
 
@@ -162,7 +162,7 @@ document. Each problem has one sympy generator `<case>_mms.py`
 that writes
 
 - `reference/<case>.py`, a NumPy-only module with the exact fields and
-  sources (`fda_bath_bidomain_mms.py`; the bath shell writes none);
+  sources;
 - `latex/<prefix>_*.tex`, the fragments printed in this document
   (`fda_bath_*` and `shell_bath_*`, with the building blocks of the sealed
   shell taken from `shell_*`, `shell_bidomain_*` and `shell_transmission_*`).
@@ -564,8 +564,16 @@ Grounded: $\phi_e=\Phi+\tilde\eta_3(c_0-\Phi)$, so that $\phi_e=c_0$ on $r_3$,
 Both closures leave the value and the normal derivative of $\phi_e$ on $r_2$
 unchanged. The sources of the $V_m$ and $\phi_e$ equations and the
 interface flux are not printed; they are expressions of
-`bath_shell_bidomain_mms.py` and of the cardiacFoam header
+`bath_shell_bidomain_mms.py`, functions of
+`reference/bath_shell_bidomain.py` and part of the cardiacFoam header
 `manufacturedShellBathBidomainReference.H`, which the generator writes whole.
+The module holds, for the heart, `heart_phiE`, `heart_phiI`, `heart_Vm`, their
+gradients, `heart_divGiGradPhiI`, `heart_divGeGradPhiE`, `heart_phiESource` and
+the extracellular current density `heart_J`; for the blood pool, and for the
+outer bath with each closure, `pool_phiE`, `bath_insulated_phiE` and
+`bath_grounded_phiE` with their gradients, sources and `sigmaB`, and the tensors
+and base fields. `field(solution, zone, name, x, y, z, t)` evaluates any of
+them with the default or the alternate parameters.
 
 ## Self-checks {#sec-bath-shell-checks}
 
@@ -609,6 +617,7 @@ H=$CARDIACFOAM_ROOT/src/verificationModels/bathBidomainVerification
 python bath_shell_bidomain_mms.py --check $H/manufacturedShellBathBidomainReference.H
 ```
 
-`--emit` writes `latex/shell_bath_*.tex`. `--write` writes the whole
+`--emit` writes `reference/bath_shell_bidomain.py` and `latex/shell_bath_*.tex`.
+Building the module takes about five minutes. `--write` writes the whole
 cardiacFoam header, including a table of self-test samples that the verifier
 compares with its compiled functions at start-up.
