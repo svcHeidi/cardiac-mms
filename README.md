@@ -8,7 +8,7 @@ generator checks its construction before it writes anything and emits:
 
 - `reference/<case>.py`: a NumPy-only module with the exact fields, sources
   and, for the ECG and junction cases, the reference quadratures (all
-  generators except `shell_mms.py` and `bath_shell_bidomain_mms.py`);
+  generators except `shell_mms.py`);
 - `latex/<case>_*.tex`: the formula fragments the documents print;
 - optionally, the generated regions (or the whole) of a C++ reference header of
   a cardiacFoam checkout (see "cardiacFoam outputs").
@@ -37,7 +37,7 @@ no solver output.
 | `shell_bidomain_mms.py` | heart-only bidomain potentials on the sealed shell with unequal anisotropy ratios |
 | `slab_leadfield_mms.py` | lead-field ECG potentials of the insulated slab and the layered torso |
 | `shell_mms.py` | lead-field ECG transmission field of a heart shell between a bath ball and an outer bath (LaTeX fragments and C++ header, no NumPy module) |
-| `bath_shell_bidomain_mms.py` | bath bidomain potentials of the bath shell: the sealed bidomain shell coupled every step to a bath ball and an outer bath to `r3`, outer sphere insulated or grounded (LaTeX fragments and C++ header, no NumPy module) |
+| `bath_shell_bidomain_mms.py` | bath bidomain potentials of the bath shell: the sealed bidomain shell coupled every step to a bath ball and an outer bath to `r3`, outer sphere insulated or grounded (NumPy module, LaTeX fragments and C++ header) |
 | `template_mms.py` | passive monodomain field on the unit square: the starting point of a new generator (see "Creating a new manufactured solution") |
 | `mms_codegen.py` | C++ emission and the shared command line |
 | `mms_common/` | NumPy and LaTeX emitters (`numpy_emit.py`, `latex_emit.py`), Gauss-Legendre quadratures (`quadrature.py`), the continuum junction on a mesh (`pvj_continuum.py`, NumPy only, copied to `reference/pvj_continuum.py`) and small test meshes for it (`pvj_meshes.py`) |
