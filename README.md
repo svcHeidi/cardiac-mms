@@ -1,22 +1,97 @@
-# Manufactured-solution generators
+# cardiac-mms
 
-One sympy generator per manufactured solution of the monodomain, bidomain,
-bath-bidomain, eikonal-diffusion and lead-field ECG problems against which
-cardiacFoam verifies its solvers, the five documents that describe how each one
-is built, and the NumPy reference modules other codes can import. Each
-generator checks its construction before it writes anything and emits:
+Manufactured solutions for cardiac electrophysiology solvers: exact fields, with
+the sources that make them exact, for the monodomain, bidomain, bidomain with a
+bath, eikonal and lead-field ECG problems. A solver is verified against them by
+measuring its error directly. Each solution is defined once, as a sympy
+generator that checks its construction before it writes anything, and the
+repository produces from that one definition
 
-- `reference/<case>.py`: a NumPy-only module with the exact fields, sources
-  and, for the ECG and junction cases, the reference quadratures (all
-  generators except `shell_mms.py`);
-- `latex/<case>_*.tex`: the formula fragments the documents print;
-- optionally, the generated regions (or the whole) of a C++ reference header of
-  a cardiacFoam checkout (see "cardiacFoam outputs").
+- a **NumPy-only module** per case with the exact fields and sources, which any
+  code can import or copy (`reference/`);
+- the **LaTeX formulas** that five documents print, so a document cannot
+  disagree with the code (`latex/`, `docs/`);
+- optionally the **C++ reference headers** that
+  [cardiacFoam](https://github.com/solids4foam/cardiacFoam) compiles to verify
+  its solvers.
 
-The documents are `docs/monodomain/monodomain_mms.pdf`,
-`docs/eikonal/eikonal_mms.pdf`, `docs/bidomain/bidomain_mms.pdf`,
-`docs/bathBidomain/bathBidomain_mms.pdf` and `docs/leadField/leadField_mms.pdf`. They state the problems only; they contain
-no solver output.
+Nothing here needs a solver, and any code can use the solutions.
+
+## Use it
+
+| You want to | Do this |
+|---|---|
+| use an exact solution in your own code | import or copy a module of `reference/` ("Use an exact solution") |
+| read how a solution is built | open one of the five documents ("The documents") |
+| check a construction or regenerate the files | run its generator ("Run a generator") |
+| add a solution of your own | start from `template_mms.py` ("Creating a new manufactured solution") |
+
+### Use an exact solution
+
+The modules of `reference/` import only NumPy, so one file is enough. From the
+top directory of a clone:
+
+```python
+import numpy as np
+from reference import fda_monodomain as fda
+
+x = np.linspace(0.0, 1.0, 5)
+print(fda.Vm_d3(x, 0.3, 0.4, 0.1))   # V_m at (x, 0.3, 0.4), t = 0.1
+```
+
+The functions broadcast over arrays, and `PARAMS` holds the constants of each
+module. The shell modules add `field`, which evaluates a function with the
+default or the alternate parameters; the bath shell takes the outer closure
+and the zone (`pool`, `heart` or `bath`):
+
+```python
+from reference import bath_shell_bidomain as bath
+
+# phi_e in the heart shell at (0.7, 0.2, 0.1), t = 0, insulated outer sphere
+print(bath.field("insulated", "heart", "phiE", 0.7, 0.2, 0.1, 0.0))
+```
+
+The document of each equation says what every function is and which arguments
+it takes.
+
+### The documents
+
+Each document states its problems, builds every exact solution step by step,
+lists the checks the generator runs and contains no solver output.
+
+| Document | Problems |
+|---|---|
+| [monodomain](docs/monodomain/monodomain_mms.pdf) | FDA cube, rotated anisotropic cube, sealed shell, pseudo-ECG, Purkinje graph, 1D-3D junction |
+| [eikonal](docs/eikonal/eikonal_mms.pdf) | Cartesian field, eikonal-driven ECG, sealed shell, radial field around a held ball |
+| [bidomain](docs/bidomain/bidomain_mms.pdf) | FDA cube, sealed shell |
+| [bidomain with a bath](docs/bathBidomain/bathBidomain_mms.pdf) | FDA bath slab, bath shell |
+| [lead-field ECG](docs/leadField/leadField_mms.pdf) | insulated slab and layered torso, curved conductor, the lead-field identity |
+
+### Run a generator
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python fda_monodomain_mms.py --self-check   # check the construction
+.venv/bin/python fda_monodomain_mms.py --emit         # rewrite reference/ and latex/
+.venv/bin/python -m pytest -m "not slow"              # about half an hour
+```
+
+`requirements.txt` pins the versions that produced the committed files (tested
+with Python 3.14). Most generators finish in seconds to a couple of minutes;
+`shell_mms.py` takes about nine minutes for its self-checks and
+`bath_shell_bidomain_mms.py` about twenty, plus five for its NumPy module. Building the documents needs
+[Quarto](https://quarto.org) and a TeX distribution. "Reproduce" below runs every
+generator and rebuilds everything.
+
+### cardiacFoam
+
+These solutions were built to verify cardiacFoam. The C++ headers it compiles
+are generated here and checked with `--check`; "cardiacFoam outputs" below says
+how. Nobody else needs that part.
+
+### License
+
+GNU General Public License v3, see `LICENSE`.
 
 ## Files
 
